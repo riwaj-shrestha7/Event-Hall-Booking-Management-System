@@ -42,6 +42,7 @@ export async function login(req, res) {
   res.cookie(COOKIE_NAME, token, cookieOptions);
   res.json({
     message: "Logged in successfully",
+    token,
     user: {
       id: user.id,
       name: user.name,
@@ -49,4 +50,15 @@ export async function login(req, res) {
       role: user.role,
     },
   });
+}
+
+// Protected: returns the currently logged-in user (set by protect middleware)
+export async function me(req, res) {
+  const user = await findById(req.user.id);
+  res.json({ user });
+}
+
+export async function logout(req, res) {
+  res.clearCookie(COOKIE_NAME, clearCookieOptions);
+  res.json({ message: "Logged out successfully" });
 }
