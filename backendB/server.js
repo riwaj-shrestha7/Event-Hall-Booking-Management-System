@@ -1,12 +1,13 @@
+
 import express from "express";
-import studentsRoutes from "./src/routes/studentRoutes.js"
+import hallsRoutes from "./src/routes/hallRoutes.js";
 import { logger } from "./src/middleware/logger.js";
 import { notFound } from "./src/middleware/notFound.js";
 import { errorHandler } from "./src/middleware/errorHandler.js";
 import { ensureDatabase, testConnection } from "./src/config/db.js";
 import { initDb } from "./src/config/initDb.js";
 import cookieParser from "cookie-parser";
-import authRoutes from "./src/routes/authRoutes.js"
+import authRoutes from "./src/routes/authRoutes.js";
 
 const app = express();
 const PORT = 8000;
@@ -33,24 +34,22 @@ app.get("/api/about", (req, res) => {
   });
 });
 
-app.use("/api/students", studentsRoutes);
+app.use("/api/halls", hallsRoutes);
 app.use("/api/auth", authRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
 
-// app.listen(PORT, () => {
-//   console.log(`Server is runnin on ${PORT}`);
-// });
 async function start() {
-  try{
+  try {
     await initDb();
-    app.listen(PORT, ()=>{
-      console.log(`Server started at ${PORT}`)
+    app.listen(PORT, () => {
+      console.log(`Server started at ${PORT}`);
     });
-  }catch(error){
+  } catch (error) {
     console.error("Could not start the server: ", error.message);
     process.exit();
   }
 }
-start()
+
+start();

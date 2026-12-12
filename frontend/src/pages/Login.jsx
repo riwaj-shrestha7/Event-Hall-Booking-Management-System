@@ -1,0 +1,136 @@
+
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import AuthCard from "../components/auth/AuthCard";
+
+function Login() {
+  const [role, setRole] = useState("Customer");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [message, setMessage] = useState("");
+
+  const handleLogin = (e) => {
+    e.preventDefault();
+    setMessage("");
+
+    // Connect your existing backend login API here.
+    console.log({ role, email, password });
+  };
+
+  return (
+    <div className="auth-page hallmate-login">
+
+      <div className="login-circle login-circle-left"></div>
+      <div className="login-circle login-circle-right"></div>
+
+      {/* Decorative hall */}
+      <div className="hall-decoration">
+        <svg viewBox="0 0 220 170" fill="none">
+          <path d="M10 65 L110 12 L210 65" stroke="#344777" strokeWidth="5"/>
+          <path d="M25 67 H195 V145 H25 Z" stroke="#344777" strokeWidth="5"/>
+          <path d="M42 68 V145 M78 68 V145 M142 68 V145 M178 68 V145"
+            stroke="#344777" strokeWidth="7"/>
+          <path d="M78 145 V105 Q110 48 142 105 V145"
+            stroke="#344777" strokeWidth="5"/>
+          <path d="M10 150 H210" stroke="#344777" strokeWidth="5"/>
+        </svg>
+      </div>
+
+      {/* Decorative calendar */}
+      <div className="calendar-decoration">
+        <svg viewBox="0 0 100 100" fill="none">
+          <g transform="rotate(-10 50 50)">
+            <rect x="15" y="20" width="65" height="60" rx="7"
+              stroke="#455985" strokeWidth="4"/>
+            <path d="M30 10 V30 M65 10 V30 M15 40 H80"
+              stroke="#455985" strokeWidth="4"/>
+            <path d="M30 52 H40 M50 52 H60 M30 65 H40"
+              stroke="#455985" strokeWidth="4"/>
+          </g>
+          <circle cx="77" cy="76" r="16" fill="#0b1735"
+            stroke="#455985" strokeWidth="3"/>
+          <path d="M77 67 V77 L84 81"
+            stroke="#455985" strokeWidth="3"/>
+        </svg>
+      </div>
+
+      <div className="login-main">
+
+        {/* Main HallMate logo */}
+        <div className="login-brand">
+          <svg viewBox="0 0 50 50" fill="none">
+            <path d="M8 18 L25 8 L42 18 H8Z"
+              stroke="#F5BD43" strokeWidth="3"/>
+            <path d="M12 20 V37 M20 20 V37 M30 20 V37 M38 20 V37"
+              stroke="#F5BD43" strokeWidth="3"/>
+            <path d="M7 39 H43 M5 44 H45"
+              stroke="#F5BD43" strokeWidth="3"/>
+          </svg>
+
+          <h1>Hall<span>Mate</span></h1>
+          <p>Log in to book halls and manage events</p>
+        </div>
+
+        {/* Existing shared AuthCard component */}
+        <AuthCard>
+          <h2 className="welcome-heading">Welcome back</h2>
+
+          <div className="role-selector">
+            {["Customer", "Admin", "Coordinator"].map((item) => (
+              <button
+                type="button"
+                key={item}
+                className={role === item ? "role active" : "role"}
+                onClick={() => setRole(item)}
+              >
+                {item}
+              </button>
+            ))}
+          </div>
+
+          <form onSubmit={handleLogin}>
+
+            <div className="form-group">
+              <label htmlFor="email">Email</label>
+              <input
+                id="email"
+                type="email"
+                placeholder="Enter your email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="password">Password</label>
+              <input
+                id="password"
+                type="password"
+                placeholder="Enter your password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
+            </div>
+
+            {message && (
+              <p className="login-message">{message}</p>
+            )}
+
+            <button type="submit" className="primary-button">
+              Log in
+            </button>
+          </form>
+
+          <div className="auth-footer">
+            New here? <Link to="/register">Create an account</Link>
+          </div>
+        </AuthCard>
+
+      </div>
+    </div>
+  );
+}
+
+export default Login;
