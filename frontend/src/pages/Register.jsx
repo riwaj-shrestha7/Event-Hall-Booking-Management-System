@@ -1,10 +1,11 @@
-
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import AuthCard from "../components/auth/AuthCard";
 import Alert from "../components/ui/Alert";
 
 function Register() {
+  const navigate = useNavigate();
+
   const [formData, setFormData] = useState({
     fullName: "",
     email: "",
@@ -15,6 +16,8 @@ function Register() {
 
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [message, setMessage] = useState("");
+  const [messageType, setMessageType] = useState("info");
+  const [submitting, setSubmitting] = useState(false);
 
   const handleChange = (e) => {
     setFormData({
@@ -23,22 +26,52 @@ function Register() {
     });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (formData.password !== formData.confirmPassword) {
+      setMessageType("error");
       setMessage("Passwords do not match.");
       return;
     }
 
     if (!acceptedTerms) {
+      setMessageType("error");
       setMessage("Please accept the Terms and Conditions.");
       return;
     }
 
-    setMessage(
-      "Registration form submitted. Backend registration is not connected yet."
-    );
+    setSubmitting(true);
+
+    try {
+      const response = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: formData.fullName,
+          email: formData.email,
+          phone: formData.phone,
+          password: formData.password,
+        }),
+      });
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        setMessageType("error");
+        setMessage(data.message || data.error || "Registration failed.");
+        return;
+      }
+
+      setMessageType("success");
+      setMessage("Account created! Redirecting to login...");
+      setTimeout(() => navigate("/login"), 1200);
+    } catch {
+      setMessageType("error");
+      setMessage("Cannot reach the server. Is the backend running?");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -47,7 +80,7 @@ function Register() {
         <h2>Create an Account</h2>
         <p>Join HallMate and start booking your event halls.</p>
 
-        {message && <Alert message={message} type="info" />}
+        {message && <Alert message={message} type={messageType} />}
 
         <form onSubmit={handleSubmit}>
           <div className="form-grid">
@@ -137,8 +170,12 @@ function Register() {
             </label>
           </div>
 
-          <button type="submit" className="register-button">
-            Create Account
+          <button
+            type="submit"
+            className="register-button"
+            disabled={submitting}
+          >
+            {submitting ? "Creating..." : "Create Account"}
           </button>
         </form>
 

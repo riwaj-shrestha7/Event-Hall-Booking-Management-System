@@ -1,20 +1,54 @@
-
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import AuthCard from "../components/auth/AuthCard";
 
 function Login() {
+  const navigate = useNavigate();
+
   const [role, setRole] = useState("Customer");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
     setMessage("");
+    setSubmitting(true);
 
-    // Connect your existing backend login API here.
-    console.log({ role, email, password });
+    try {
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        setMessage(data.message || data.error || "Login failed.");
+        return;
+      }
+
+      const token = data.token || data.accessToken;
+
+      if (!token) {
+        setMessage("Login succeeded but no token was returned.");
+        return;
+      }
+
+      localStorage.setItem("token", token);
+
+      if (data.user) {
+        localStorage.setItem("user", JSON.stringify(data.user));
+      }
+
+      navigate("/dashboard", { replace: true });
+    } catch {
+      setMessage("Cannot reach the server. Is the backend running?");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -118,8 +152,12 @@ function Login() {
               <p className="login-message">{message}</p>
             )}
 
-            <button type="submit" className="primary-button">
-              Log in
+            <button
+              type="submit"
+              className="primary-button"
+              disabled={submitting}
+            >
+              {submitting ? "Logging in..." : "Log in"}
             </button>
           </form>
 

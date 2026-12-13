@@ -32,7 +32,7 @@ export async function ensureDatabase(){
         );
 
         if(result.rowCount === 0){
-            await client.query(`CREATE DATABASE ${DB_NAME}`);
+            await client.query(`CREATE DATABASE "${DB_NAME}"`);
             console.log(`Database ${DB_NAME} created`);
         };
     }finally{
