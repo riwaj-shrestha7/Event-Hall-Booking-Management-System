@@ -2,10 +2,16 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import AuthCard from "../components/auth/AuthCard";
 
+const loginRoles = [
+  { label: "Customer", value: "customer" },
+  { label: "Admin", value: "admin" },
+  { label: "Coordinator", value: "technician" },
+];
+
 function Login() {
   const navigate = useNavigate();
 
-  const [role, setRole] = useState("Customer");
+  const [role, setRole] = useState("customer");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
@@ -20,7 +26,7 @@ function Login() {
       const response = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email, password, role }),
       });
 
       const data = await response.json().catch(() => ({}));
@@ -110,14 +116,14 @@ function Login() {
           <h2 className="welcome-heading">Welcome back</h2>
 
           <div className="role-selector">
-            {["Customer", "Admin", "Coordinator"].map((item) => (
+            {loginRoles.map((item) => (
               <button
                 type="button"
-                key={item}
-                className={role === item ? "role active" : "role"}
-                onClick={() => setRole(item)}
+                key={item.value}
+                className={role === item.value ? "role active" : "role"}
+                onClick={() => setRole(item.value)}
               >
-                {item}
+                {item.label}
               </button>
             ))}
           </div>

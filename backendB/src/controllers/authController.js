@@ -38,6 +38,19 @@ export async function login(req, res) {
   if (!user || !passwordMatches) {
     throw new AppError("Invalid email or password", 401);
   }
+
+  const roleMatches =
+    (req.body.role === "customer" && user.role === "student") ||
+    (req.body.role === "admin" && user.role === "admin") ||
+    (req.body.role === "technician" &&
+      ["technician", "teacher"].includes(user.role));
+  if (!roleMatches) {
+    throw new AppError(
+      "Access denied. This account does not match the selected login type.",
+      403,
+    );
+  }
+
   const token = signToken(user.id);
   res.cookie(COOKIE_NAME, token, cookieOptions);
   res.json({

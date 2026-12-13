@@ -24,7 +24,7 @@ export function validateRegister(body) {
   return null;
 }
 export function validateLogin(body) {
-  const { email, password } = body ?? {};
+  const { email, password, role } = body ?? {};
   if (
     typeof email !== "string" ||
     typeof password !== "string" ||
@@ -32,6 +32,9 @@ export function validateLogin(body) {
     !password
   ) {
     return "Email and password are required";
+  }
+  if (!["customer", "admin", "technician"].includes(role)) {
+    return "Choose Customer, Admin or Technician to log in";
   }
   return null;
 }
