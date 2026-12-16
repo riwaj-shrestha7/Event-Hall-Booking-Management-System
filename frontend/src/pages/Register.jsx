@@ -94,6 +94,9 @@ function Register() {
                 placeholder="Enter your full name"
                 value={formData.fullName}
                 onChange={handleChange}
+                minLength={2}
+                maxLength={100}
+                autoComplete="name"
                 required
               />
             </div>
@@ -108,6 +111,8 @@ function Register() {
                 placeholder="Enter your email"
                 value={formData.email}
                 onChange={handleChange}
+                maxLength={255}
+                autoComplete="email"
                 required
               />
             </div>
@@ -122,6 +127,9 @@ function Register() {
                 placeholder="Enter your phone number"
                 value={formData.phone}
                 onChange={handleChange}
+                pattern="[+0-9() -]{7,20}"
+                maxLength={20}
+                autoComplete="tel"
                 required
               />
             </div>
@@ -136,6 +144,9 @@ function Register() {
                 placeholder="Create a password"
                 value={formData.password}
                 onChange={handleChange}
+                minLength={8}
+                maxLength={72}
+                autoComplete="new-password"
                 required
               />
             </div>
@@ -150,6 +161,9 @@ function Register() {
                 placeholder="Confirm your password"
                 value={formData.confirmPassword}
                 onChange={handleChange}
+                minLength={8}
+                maxLength={72}
+                autoComplete="new-password"
                 required
               />
             </div>

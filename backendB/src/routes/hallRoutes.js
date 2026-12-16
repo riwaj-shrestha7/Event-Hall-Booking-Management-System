@@ -1,23 +1,26 @@
 
 import { Router } from "express";
 
-import {getHalls, getHallById, createHall, updateHall, deleteHall} from "../controllers/hallController.js";
+import {
+  getHalls,
+  getHallById,
+  createHall,
+  updateHall,
+  deleteHall
+} from "../controllers/hallController.js";
+
+import { protect } from "../middleware/authMiddleware.js";
+import { authorizeRoles } from "../middleware/roleMiddleware.js";
 
 const router = Router();
 
-// Get all halls
+// Anyone can view halls
 router.get("/", getHalls);
-
-// Get hall by ID
 router.get("/:id", getHallById);
 
-// Create new hall
-router.post("/", createHall);
-
-// Update hall
-router.put("/:id", updateHall);
-
-// Delete hall
-router.delete("/:id", deleteHall);
+// Only logged-in Admin can manage halls
+router.post("/", protect, authorizeRoles("admin"), createHall);
+router.put("/:id", protect, authorizeRoles("admin"), updateHall);
+router.delete("/:id", protect, authorizeRoles("admin"), deleteHall);
 
 export default router;

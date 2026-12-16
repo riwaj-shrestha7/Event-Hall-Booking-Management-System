@@ -1,6 +1,6 @@
-
 import { useEffect, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
+import CustomerBooking from "./CustomerBooking";
 
 const monthlyRevenue = [
   { month: "Apr", amount: 7.4 },
@@ -272,7 +272,7 @@ function AdminDashboard({ user, onLogout }) {
         <nav className="admin-navigation" aria-label="Admin navigation">
           <a className="admin-navigation-active" href="/dashboard" aria-current="page">Dashboard</a>
           <span>Requests</span>
-          <span>Halls</span>
+          <NavLink to="/hall-management">Halls</NavLink>
           <span>Technicians</span>
           <span>Reports</span>
         </nav>
@@ -347,7 +347,7 @@ function AdminDashboard({ user, onLogout }) {
   );
 }
 
-function Dashboard() {
+function Dashboard({ initialView = "dashboard" }) {
   const navigate = useNavigate();
 
   const [user, setUser] = useState(null);
@@ -389,7 +389,14 @@ function Dashboard() {
         }
 
         const data = await response.json();
-        setUser(data.user || data);
+        const currentUser = data.user || data;
+
+        if (currentUser.role === "technician") {
+          navigate("/coordinator-dashboard", { replace: true });
+          return;
+        }
+
+        setUser(currentUser);
 
       } catch (err) {
         setError(err.message);
@@ -595,6 +602,16 @@ function Dashboard() {
           color: white;
         }
 
+        .sidebar-link-disabled {
+          cursor: not-allowed;
+          opacity: .55;
+        }
+
+        .sidebar-link-disabled:hover {
+          background: transparent;
+          color: #bdc9df;
+        }
+
         .sidebar-link.active {
           background: linear-gradient(110deg, #1e5ec0, #173c7c);
           border-color: #367ce4;
@@ -707,6 +724,27 @@ function Dashboard() {
           font-size: 14px;
           line-height: 1.7;
           max-width: 570px;
+        }
+
+        .book-hall-cta {
+          display: inline-flex;
+          align-items: center;
+          gap: 9px;
+          margin-top: 20px;
+          padding: 12px 18px;
+          border: 1px solid #f5bd43;
+          border-radius: 9px;
+          background: #f5bd43;
+          color: #101a30;
+          font-size: 14px;
+          font-weight: 700;
+          text-decoration: none;
+          transition: background .2s, transform .2s;
+        }
+
+        .book-hall-cta:hover {
+          background: #ffd064;
+          transform: translateY(-1px);
         }
 
         .welcome-decoration {
@@ -1024,7 +1062,7 @@ function Dashboard() {
           <NavLink
             to="/dashboard"
             className={({ isActive }) =>
-              isActive
+              isActive && initialView === "dashboard"
                 ? "sidebar-link active"
                 : "sidebar-link"
             }
@@ -1034,20 +1072,26 @@ function Dashboard() {
           </NavLink>
 
           <NavLink
-            to="/my-bookings"
-            className="sidebar-link"
+            to="/book-hall"
+            className={({ isActive }) =>
+              isActive && initialView === "booking"
+                ? "sidebar-link active"
+                : "sidebar-link"
+            }
           >
-            <span className="sidebar-icon">▦</span>
-            My Bookings
+            <span className="sidebar-icon">▣</span>
+            Book Hall
           </NavLink>
 
-          <NavLink
-            to="/profile"
-            className="sidebar-link"
-          >
+          <span className="sidebar-link sidebar-link-disabled" aria-disabled="true">
+            <span className="sidebar-icon">▦</span>
+            My Bookings
+          </span>
+
+          <span className="sidebar-link sidebar-link-disabled" aria-disabled="true">
             <span className="sidebar-icon">♙</span>
             Profile
-          </NavLink>
+          </span>
 
         </div>
 
@@ -1072,7 +1116,7 @@ function Dashboard() {
         <header className="dashboard-topbar">
 
           <p className="topbar-subtitle">
-            HALLMATE / DASHBOARD
+            HALLMATE / {initialView === "booking" ? "BOOK A HALL" : "DASHBOARD"}
           </p>
 
           <div className="topbar-user">
@@ -1089,6 +1133,10 @@ function Dashboard() {
 
         <section className="dashboard-content">
 
+          {initialView === "booking" ? (
+            <CustomerBooking embedded />
+          ) : (
+            <>
           {/* WELCOME */}
 
           <div className="dashboard-welcome">
@@ -1106,6 +1154,10 @@ function Dashboard() {
                 hall dashboard. Manage your account and
                 keep everything organized.
               </p>
+
+              <NavLink className="book-hall-cta" to="/book-hall">
+                Book Hall <span aria-hidden="true">→</span>
+              </NavLink>
 
             </div>
 
@@ -1259,6 +1311,8 @@ function Dashboard() {
             </span>
 
           </footer>
+            </>
+          )}
 
         </section>
 

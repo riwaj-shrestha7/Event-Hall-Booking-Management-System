@@ -49,7 +49,14 @@ function Login() {
         localStorage.setItem("user", JSON.stringify(data.user));
       }
 
-      navigate("/dashboard", { replace: true });
+      navigate(
+        role === "admin"
+          ? "/dashboard"
+          : role === "technician"
+            ? "/coordinator-dashboard"
+            : "/book-hall",
+        { replace: true }
+      );
     } catch {
       setMessage("Cannot reach the server. Is the backend running?");
     } finally {
@@ -138,6 +145,8 @@ function Login() {
                 placeholder="Enter your email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                maxLength={255}
+                autoComplete="email"
                 required
               />
             </div>
@@ -150,6 +159,8 @@ function Login() {
                 placeholder="Enter your password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                maxLength={72}
+                autoComplete="current-password"
                 required
               />
             </div>

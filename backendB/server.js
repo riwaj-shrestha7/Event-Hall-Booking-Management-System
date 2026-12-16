@@ -1,13 +1,15 @@
 
 import express from "express";
+import cookieParser from "cookie-parser";
+
 import hallsRoutes from "./src/routes/hallRoutes.js";
+import authRoutes from "./src/routes/authRoutes.js";
+
 import { logger } from "./src/middleware/logger.js";
 import { notFound } from "./src/middleware/notFound.js";
 import { errorHandler } from "./src/middleware/errorHandler.js";
-import { ensureDatabase, testConnection } from "./src/config/db.js";
+
 import { initDb } from "./src/config/initDb.js";
-import cookieParser from "cookie-parser";
-import authRoutes from "./src/routes/authRoutes.js";
 
 const app = express();
 const PORT = 8000;
@@ -29,7 +31,7 @@ app.get("/api/health", (req, res) => {
 
 app.get("/api/about", (req, res) => {
   res.json({
-    project: "class",
+    project: "HallMate",
     version: "v1.2.1",
   });
 });
@@ -43,12 +45,13 @@ app.use(errorHandler);
 async function start() {
   try {
     await initDb();
+
     app.listen(PORT, () => {
-      console.log(`Server started at ${PORT}`);
+      console.log(`HallMate server started at port ${PORT}`);
     });
   } catch (error) {
-    console.error("Could not start the server: ", error.message);
-    process.exit();
+    console.error("Could not start the server:", error.message);
+    process.exit(1);
   }
 }
 
