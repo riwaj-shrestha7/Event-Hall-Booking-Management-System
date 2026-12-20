@@ -24,7 +24,7 @@ export function validateRegister(body) {
   return null;
 }
 export function validateLogin(body) {
-  const { email, password, role } = body ?? {};
+  const { email, password } = body ?? {};
   if (
     typeof email !== "string" ||
     typeof password !== "string" ||
@@ -38,9 +38,6 @@ export function validateLogin(body) {
   }
   if (password.length > 72) {
     return "Password must be at most 72 characters";
-  }
-  if (!["customer", "admin", "technician"].includes(role)) {
-    return "Choose Customer, Admin or Technician to log in";
   }
   return null;
 }

@@ -55,15 +55,6 @@ export async function login(req, res) {
     throw new AppError("Invalid email or password", 401);
   }
 
-  const selectedRole = req.body.role;
-
-  if (selectedRole !== user.role) {
-    throw new AppError(
-      "Access denied. This account does not match the selected login type.",
-      403
-    );
-  }
-
   const token = signToken(user.id);
 
   res.cookie(COOKIE_NAME, token, cookieOptions);
