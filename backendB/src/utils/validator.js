@@ -41,3 +41,23 @@ export function validateLogin(body) {
   }
   return null;
 }
+
+export function validateHall(body) {
+  const { name, location, capacity, price_per_day, description } = body ?? {};
+  if (typeof name !== "string" || typeof location !== "string" || !name.trim() || !location.trim()) {
+    return "Name and location are required";
+  }
+  if (name.trim().length > 150 || location.trim().length > 200) {
+    return "Name or location is too long";
+  }
+  if (!Number.isInteger(Number(capacity)) || Number(capacity) <= 0) {
+    return "Capacity must be a positive integer";
+  }
+  if (price_per_day === "" || price_per_day == null || !(Number(price_per_day) >= 0 && Number(price_per_day) < 1e10)) {
+    return "Price must be a number that is not negative";
+  }
+  if (description != null && typeof description !== "string") {
+    return "Description must be text";
+  }
+  return null;
+}

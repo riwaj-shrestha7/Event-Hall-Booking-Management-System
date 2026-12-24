@@ -1,4 +1,3 @@
-
 import bcrypt from "bcryptjs";
 import { AppError } from "../utils/AppError.js";
 import { validateRegister, validateLogin } from "../utils/validator.js";
@@ -8,7 +7,7 @@ import {
   cookieOptions,
   clearCookieOptions,
 } from "../utils/token.js";
-import { createUser, findByEmail, findById } from "../models/userModel.js";
+import { createUser, findByEmail } from "../models/userModel.js";
 
 export async function register(req, res) {
   const error = validateRegister(req.body);
@@ -61,19 +60,18 @@ export async function login(req, res) {
 
   res.json({
     message: "Logged in successfully",
-    token,
     user: {
       id: user.id,
       name: user.name,
       email: user.email,
       role: user.role,
+      avatar_path: user.avatar_path,
     },
   });
 }
 
 export async function me(req, res) {
-  const user = await findById(req.user.id);
-  res.json({ user });
+  res.json({ user: req.user });
 }
 
 export async function logout(req, res) {

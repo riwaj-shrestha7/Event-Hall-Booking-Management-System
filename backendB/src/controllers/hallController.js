@@ -1,152 +1,67 @@
-import {
-  findAll, findById, create, update, remove
-} from "../models/hallModel.js";
+import { AppError } from "../utils/AppError.js";
+import { removeUpload } from "../utils/files.js";
+import { validateHall } from "../utils/validator.js";
+import * as Hall from "../models/hallModel.js";
 
-// Get all halls or search by name/location
+function parseId(value) {
+  const id = Number(value);
+  if (!Number.isInteger(id) || id < 1) throw new AppError("Invalid hall ID", 400);
+  return id;
+}
+
+function readHall(body) {
+  const error = validateHall(body);
+  if (error) throw new AppError(error, 400);
+  return {
+    name: body.name.trim(),
+    location: body.location.trim(),
+    capacity: Number(body.capacity),
+    price_per_day: Number(body.price_per_day),
+    description: body.description?.trim() || "",
+  };
+}
+
+function found(hall) {
+  if (!hall) throw new AppError("Hall not found", 404);
+  return hall;
+}
+
 export async function getHalls(req, res) {
   const { search, location, activeOnly } = req.query;
-
-  const halls = await findAll({
-    search: search || location,
-    activeOnly: activeOnly === "true"
-  });
-
-  res.json(halls);
+  res.json(await Hall.findAll({ search: search || location, activeOnly: activeOnly === "true" }));
 }
 
-// Get a single hall
 export async function getHallById(req, res) {
-  const id = Number(req.params.id);
-
-  if (!Number.isInteger(id) || id <= 0) {
-    return res.status(400).json({ message: "Invalid hall ID" });
-  }
-
-  const hall = await findById(id);
-
-  if (!hall) {
-    return res.status(404).json({ message: "Hall not found" });
-  }
-
-  res.json(hall);
+  res.json(found(await Hall.findById(parseId(req.params.id))));
 }
 
-// Create hall
 export async function createHall(req, res) {
-  const { name, location, capacity, price_per_day, description } = req.body;
-
-  if (
-    !name?.trim() ||
-    !location?.trim() ||
-    capacity === undefined ||
-    price_per_day === undefined ||
-    capacity === "" ||
-    price_per_day === ""
-  ) {
-    return res.status(400).json({
-      message: "Name, location, capacity and price are required"
-    });
-  }
-
-  const numericCapacity = Number(capacity);
-  const numericPrice = Number(price_per_day);
-
-  if (
-    !Number.isInteger(numericCapacity) ||
-    numericCapacity <= 0 ||
-    !Number.isFinite(numericPrice) ||
-    numericPrice < 0
-  ) {
-    return res.status(400).json({
-      message: "Capacity must be a positive integer and price cannot be negative"
-    });
-  }
-
-  const hall = await create({
-    name: name.trim(),
-    location: location.trim(),
-    capacity: numericCapacity,
-    price_per_day: numericPrice,
-    description: description?.trim() || ""
-  });
-
-  res.status(201).json({
-    message: "Hall created successfully",
-    hall
-  });
+  const hall = await Hall.create(readHall(req.body));
+  res.status(201).json({ message: "Hall created successfully", hall });
 }
 
-// Update hall
 export async function updateHall(req, res) {
-  const id = Number(req.params.id);
-
-  if (!Number.isInteger(id) || id <= 0) {
-    return res.status(400).json({ message: "Invalid hall ID" });
-  }
-
-  const { name, location, capacity, price_per_day, description } = req.body;
-
-  if (
-    !name?.trim() ||
-    !location?.trim() ||
-    capacity === undefined ||
-    price_per_day === undefined ||
-    capacity === "" ||
-    price_per_day === ""
-  ) {
-    return res.status(400).json({
-      message: "Name, location, capacity and price are required"
-    });
-  }
-
-  const numericCapacity = Number(capacity);
-  const numericPrice = Number(price_per_day);
-
-  if (
-    !Number.isInteger(numericCapacity) ||
-    numericCapacity <= 0 ||
-    !Number.isFinite(numericPrice) ||
-    numericPrice < 0
-  ) {
-    return res.status(400).json({
-      message: "Capacity must be a positive integer and price cannot be negative"
-    });
-  }
-
-  const hall = await update(id, {
-    name: name.trim(),
-    location: location.trim(),
-    capacity: numericCapacity,
-    price_per_day: numericPrice,
-    description: description?.trim() || ""
-  });
-
-  if (!hall) {
-    return res.status(404).json({ message: "Hall not found" });
-  }
-
-  res.json({
-    message: "Hall updated successfully",
-    hall
-  });
+  const id = parseId(req.params.id);
+  const hall = found(await Hall.update(id, readHall(req.body)));
+  res.json({ message: "Hall updated successfully", hall });
 }
 
-// Delete hall
 export async function deleteHall(req, res) {
-  const id = Number(req.params.id);
+  const hall = found(await Hall.remove(parseId(req.params.id)));
+  await removeUpload(hall.image_path);
+  res.json({ message: "Hall deleted successfully", hall });
+}
 
-  if (!Number.isInteger(id) || id <= 0) {
-    return res.status(400).json({ message: "Invalid hall ID" });
+export async function updateHallImage(req, res) {
+  if (!req.file) throw new AppError("Choose an image to upload", 400);
+  const newPath = `halls/${req.file.filename}`;
+  try {
+    const current = found(await Hall.findById(parseId(req.params.id)));
+    const hall = await Hall.setImage(current.id, newPath);
+    await removeUpload(current.image_path);
+    res.json({ message: "Hall image updated", hall });
+  } catch (error) {
+    await removeUpload(newPath);
+    throw error;
   }
-
-  const hall = await remove(id);
-
-  if (!hall) {
-    return res.status(404).json({ message: "Hall not found" });
-  }
-
-  res.json({
-    message: "Hall deleted successfully",
-    hall
-  });
 }
