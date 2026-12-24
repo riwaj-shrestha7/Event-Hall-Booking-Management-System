@@ -2,9 +2,11 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import AuthCard from "../components/auth/AuthCard";
 import Alert from "../components/ui/Alert";
+import { useAuth } from "../hooks/useAuth";
 
 function Register() {
   const navigate = useNavigate();
+  const { register } = useAuth();
 
   const [formData, setFormData] = useState({
     fullName: "",
@@ -44,31 +46,19 @@ function Register() {
     setSubmitting(true);
 
     try {
-      const response = await fetch("/api/auth/register", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: formData.fullName,
-          email: formData.email,
-          phone: formData.phone,
-          password: formData.password,
-        }),
+      await register({
+        name: formData.fullName,
+        email: formData.email,
+        phone: formData.phone,
+        password: formData.password,
       });
-
-      const data = await response.json().catch(() => ({}));
-
-      if (!response.ok) {
-        setMessageType("error");
-        setMessage(data.message || data.error || "Registration failed.");
-        return;
-      }
 
       setMessageType("success");
       setMessage("Account created! Redirecting to login...");
       setTimeout(() => navigate("/login"), 1200);
-    } catch {
+    } catch (error) {
       setMessageType("error");
-      setMessage("Cannot reach the server. Is the backend running?");
+      setMessage(error.message);
     } finally {
       setSubmitting(false);
     }

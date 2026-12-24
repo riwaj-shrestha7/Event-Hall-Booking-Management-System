@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import AuthCard from "../components/auth/AuthCard";
+import { useAuth } from "../hooks/useAuth";
 
 function Login() {
-  const navigate = useNavigate();
+  const { login } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
@@ -16,56 +17,10 @@ function Login() {
     setSubmitting(true);
 
     try {
-      const response = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email: email.trim(),
-          password,
-        }),
-      });
-
-      const data = await response.json().catch(() => ({}));
-
-      if (!response.ok) {
-        setMessage(data.message || data.error || "Login failed.");
-        return;
-      }
-
-      const token = data.token || data.accessToken;
-      const user = data.user;
-
-      if (!token) {
-        setMessage("Login succeeded but no token was returned.");
-        return;
-      }
-
-      const role = String(user?.role || data.role || "").toLowerCase().trim();
-      const destinationByRole = {
-        admin: "/dashboard",
-        technician: "/coordinator-dashboard",
-        coordinator: "/coordinator-dashboard",
-        customer: "/book-hall",
-      };
-      const destination = destinationByRole[role];
-
-      if (!destination) {
-        setMessage(
-          role
-            ? "Your account has an unrecognized role."
-            : "User role was not returned by the server."
-        );
-        return;
-      }
-
-      localStorage.setItem("token", token);
-      if (user) {
-        localStorage.setItem("user", JSON.stringify(user));
-      }
-
-      navigate(destination, { replace: true });
-    } catch {
-      setMessage("Cannot reach the server. Is the backend running?");
+      // GuestRoute redirects once the user is set
+      await login({ email: email.trim(), password });
+    } catch (error) {
+      setMessage(error.message);
     } finally {
       setSubmitting(false);
     }
