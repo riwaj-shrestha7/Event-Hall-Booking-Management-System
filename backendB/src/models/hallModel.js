@@ -1,4 +1,3 @@
-
 import pool from "../config/db.js";
 
 // Create halls table
@@ -16,6 +15,7 @@ export async function createHallsTable() {
       updated_at TIMESTAMP NOT NULL DEFAULT NOW()
     )
   `);
+  await pool.query("ALTER TABLE halls ADD COLUMN IF NOT EXISTS image_path TEXT");
 }
 
 // Get all halls
@@ -117,5 +117,13 @@ export async function updateStatus(id, is_active) {
     [is_active, id]
   );
 
+  return result.rows[0];
+}
+
+export async function setImage(id, imagePath) {
+  const result = await pool.query(
+    "UPDATE halls SET image_path = $1, updated_at = NOW() WHERE id = $2 RETURNING *",
+    [imagePath, id]
+  );
   return result.rows[0];
 }

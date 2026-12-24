@@ -1,4 +1,3 @@
-
 import pool from "../config/db.js";
 
 // Create users table and migrate existing roles
@@ -46,10 +45,12 @@ export async function createUsersTable() {
     CHECK (role IN ('admin', 'customer', 'technician'))
   `);
 
+  await pool.query("ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_path TEXT");
+
   console.log("Users table initialized successfully.");
 }
 
-const PUBLIC_COLUMNS = "id, name, email, role, created_at";
+const PUBLIC_COLUMNS = "id, name, email, role, avatar_path, created_at";
 
 const AUTHORIZED_ROLES = ["admin", "technician"];
 
@@ -105,5 +106,13 @@ export async function createAuthorizedUser(
     [name, email, passwordHash, role]
   );
 
+  return result.rows[0];
+}
+
+export async function setAvatar(id, avatarPath) {
+  const result = await pool.query(
+    `UPDATE users SET avatar_path = $1 WHERE id = $2 RETURNING ${PUBLIC_COLUMNS}`,
+    [avatarPath, id]
+  );
   return result.rows[0];
 }
