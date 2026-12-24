@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
+import { useAuth } from "../hooks/useAuth";
+import { getHalls } from "../api/halls";
+import { createBooking } from "../api/bookings";
 
 const hallPhotos = [
   "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=900&q=85",
@@ -7,17 +10,9 @@ const hallPhotos = [
   "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=900&q=85",
 ];
 
-function readUser() {
-  try {
-    return JSON.parse(localStorage.getItem("user") || "null");
-  } catch {
-    return null;
-  }
-}
-
 function CustomerBooking({ view = "book", embedded = false }) {
   const navigate = useNavigate();
-  const [user, setUser] = useState(readUser);
+  const { user, logout } = useAuth();
   const [halls, setHalls] = useState([]);
   const [selectedHallId, setSelectedHallId] = useState(
     () => localStorage.getItem("hallmate-selected-hall") || ""
@@ -37,62 +32,14 @@ function CustomerBooking({ view = "book", embedded = false }) {
   const [bookingMessage, setBookingMessage] = useState("");
 
   useEffect(() => {
-    const token = localStorage.getItem("token");
-    if (!token) {
-      navigate("/login", { replace: true });
-      return;
-    }
-
-    async function loadCustomerPage() {
-      try {
-        const [userResponse, hallsResponse] = await Promise.all([
-          fetch("/api/auth/me", {
-            headers: { Authorization: `Bearer ${token}` },
-          }),
-          fetch("/api/halls?activeOnly=true"),
-        ]);
-
-        if (userResponse.status === 401 || userResponse.status === 403) {
-          localStorage.removeItem("token");
-          localStorage.removeItem("user");
-          navigate("/login", { replace: true });
-          return;
-        }
-        if (!userResponse.ok) throw new Error("Unable to verify your account.");
-        if (!hallsResponse.ok) throw new Error("Could not load available halls.");
-
-        const userData = await userResponse.json();
-        const hallData = await hallsResponse.json();
-        const currentUser = userData.user || userData;
-
-        if (currentUser.role !== "customer") {
-          navigate(
-            currentUser.role === "admin"
-              ? "/dashboard"
-              : "/coordinator-dashboard",
-            { replace: true }
-          );
-          return;
-        }
-
-        const availableHalls = Array.isArray(hallData) ? hallData : [];
-        setUser(currentUser);
+    getHalls("?activeOnly=true")
+      .then((availableHalls) => {
         setHalls(availableHalls);
-        setSelectedHallId(
-          (current) =>
-            current ||
-            localStorage.getItem("hallmate-selected-hall") ||
-            String(availableHalls[0]?.id || "")
-        );
-      } catch (loadError) {
-        setError(loadError.message || "Could not load the booking page.");
-      } finally {
-        setLoadingHalls(false);
-      }
-    }
-
-    loadCustomerPage();
-  }, [navigate]);
+        setSelectedHallId((current) => current || String(availableHalls[0]?.id || ""));
+      })
+      .catch((loadError) => setError(loadError.message))
+      .finally(() => setLoadingHalls(false));
+  }, []);
 
   const selectedHall = halls.find((hall) => String(hall.id) === selectedHallId);
   const price = Number(selectedHall?.price ?? selectedHall?.price_per_day ?? 0);
@@ -128,7 +75,7 @@ function CustomerBooking({ view = "book", embedded = false }) {
     );
   }
 
-  function handleConfirmBooking() {
+  async function handleConfirmBooking() {
     setBookingMessage("");
     setError("");
 
@@ -141,15 +88,26 @@ function CustomerBooking({ view = "book", embedded = false }) {
       return;
     }
 
-    setBookingMessage(
-      "Booking preview only. Online booking is not connected yet, so nothing was saved."
-    );
+    try {
+      await createBooking({
+        hall_id: selectedHall.id,
+        event_date: selectedDate,
+        time_slot: selectedTime,
+        guests,
+      });
+      setBookingMessage("Booking sent. You can see it under My bookings.");
+    } catch (bookingError) {
+      setError(bookingError.message);
+    }
   }
 
-  function handleLogout() {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-    navigate("/login", { replace: true });
+  async function handleLogout() {
+    try {
+      await logout();
+      navigate("/login", { replace: true });
+    } catch (logoutError) {
+      window.alert(logoutError.message);
+    }
   }
 
   const formattedDate = selectedDate
@@ -595,15 +553,15 @@ function CustomerBooking({ view = "book", embedded = false }) {
           <NavLink to="/book-hall" className={view === "book" ? "active" : ""}>
             <span className="customer-nav-icon">▣</span><span>Book Hall</span>
           </NavLink>
-          <span className="customer-nav-item" aria-disabled="true">
+          <NavLink to="/my-bookings">
             <span className="customer-nav-icon">▤</span><span>My Bookings</span>
-          </span>
+          </NavLink>
+          <NavLink to="/profile">
+            <span className="customer-nav-icon">○</span><span>Profile</span>
+          </NavLink>
           <NavLink to="/dashboard">
             <span className="customer-nav-icon">▦</span><span>Dashboard</span>
           </NavLink>
-          <span className="customer-nav-item" aria-disabled="true">
-            <span className="customer-nav-icon">♙</span><span>Profile</span>
-          </span>
         </nav>
         <button className="customer-logout" type="button" onClick={handleLogout}>
           <span className="customer-nav-icon">⇥</span><span>Logout</span>

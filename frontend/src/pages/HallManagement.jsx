@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
+import { useAuth } from "../hooks/useAuth";
+import { getHalls, createHall, updateHall, deleteHall } from "../api/halls";
 
-const API_URL = "/api/halls";
 const SERVICES_STORAGE_KEY = "hallmate-services";
 const hallImages = [
   "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=480&q=80",
@@ -26,14 +27,7 @@ const emptyForm = {
 };
 
 async function fetchHalls() {
-  const response = await fetch(API_URL);
-  const data = await response.json();
-
-  if (!response.ok) {
-    throw new Error(data.message || "Could not load halls.");
-  }
-
-  return Array.isArray(data) ? data : [];
+  return getHalls();
 }
 
 function loadSavedServices() {
@@ -64,7 +58,7 @@ function loadSavedServices() {
 
 function HallManagement() {
   const navigate = useNavigate();
-  const token = localStorage.getItem("token");
+  const { logout } = useAuth();
 
   const [halls, setHalls] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -92,49 +86,11 @@ function HallManagement() {
   }
 
   useEffect(() => {
-    if (!token) {
-      navigate("/login", { replace: true });
-      return;
-    }
-
-    async function loadInitialHalls() {
-      try {
-        const response = await fetch("/api/auth/me", {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-
-        if (response.status === 401 || response.status === 403) {
-          localStorage.removeItem("token");
-          localStorage.removeItem("user");
-          navigate("/login", { replace: true });
-          return;
-        }
-        if (!response.ok) {
-          throw new Error("Unable to verify your account.");
-        }
-
-        const data = await response.json();
-        const currentUser = data.user || data;
-        if (currentUser.role !== "admin") {
-          navigate(
-            currentUser.role === "customer"
-              ? "/book-hall"
-              : "/coordinator-dashboard",
-            { replace: true }
-          );
-          return;
-        }
-
-        setHalls(await fetchHalls());
-      } catch (err) {
-        setError(err.message || "Could not connect to the server.");
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    loadInitialHalls();
-  }, [token, navigate]);
+    fetchHalls()
+      .then(setHalls)
+      .catch((err) => setError(err.message))
+      .finally(() => setLoading(false));
+  }, []);
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -178,26 +134,10 @@ function HallManagement() {
     setSubmitting(true);
 
     try {
-      const response = await fetch(
-        editingId ? `${API_URL}/${editingId}` : API_URL,
-        {
-          method: editingId ? "PUT" : "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({
-            ...form,
-            capacity: Number(form.capacity),
-            price_per_day: Number(form.price),
-          }),
-        }
-      );
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Operation failed.");
-      }
+      const payload = { ...form, capacity: Number(form.capacity), price_per_day: Number(form.price) };
+      const data = editingId
+        ? await updateHall(editingId, payload)
+        : await createHall(payload);
 
       setMessage(data.message || "Operation completed successfully.");
       resetForm();
@@ -231,15 +171,7 @@ function HallManagement() {
     setError("");
 
     try {
-      const response = await fetch(`${API_URL}/${id}`, {
-        method: "DELETE",
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Could not delete this hall.");
-      }
+      const data = await deleteHall(id);
 
       if (editingId === id) resetForm();
       setMessage(data.message || "Hall deleted successfully.");
@@ -249,10 +181,13 @@ function HallManagement() {
     }
   }
 
-  function handleLogout() {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-    navigate("/login", { replace: true });
+  async function handleLogout() {
+    try {
+      await logout();
+      navigate("/login", { replace: true });
+    } catch (logoutError) {
+      window.alert(logoutError.message);
+    }
   }
 
   function handleServiceEdit(service) {
@@ -690,7 +625,9 @@ function HallManagement() {
 
         <nav className="halls-nav" aria-label="Admin navigation">
           <NavLink to="/dashboard">Dashboard</NavLink>
-          <span className="halls-nav-placeholder">Requests</span>
+          <NavLink to="/admin/bookings">Requests</NavLink>
+          <NavLink to="/admin/hall-images">Hall photos</NavLink>
+          <NavLink to="/profile">Profile</NavLink>
           <NavLink to="/hall-management" className="active">Halls</NavLink>
           <span className="halls-nav-placeholder">Technicians</span>
           <span className="halls-nav-placeholder">Reports</span>

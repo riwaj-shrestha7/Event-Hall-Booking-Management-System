@@ -1,13 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
-
-function readUser() {
-  try {
-    return JSON.parse(localStorage.getItem("user") || "null");
-  } catch {
-    return null;
-  }
-}
+import { useAuth } from "../hooks/useAuth";
 
 function sampleTasks() {
   const dateAfter = (days) => {
@@ -93,56 +86,15 @@ function readTasks(userId) {
 
 function TechnicianTasks() {
   const navigate = useNavigate();
-  const [user, setUser] = useState(readUser);
-  const [tasks, setTasks] = useState(() => readTasks(readUser()?.id));
-  const [loading, setLoading] = useState(true);
+  const { user, logout } = useAuth();
+  const [tasks, setTasks] = useState(() => readTasks(user.id));
+  const loading = false;
   const [section, setSection] = useState("tasks");
   const [filter, setFilter] = useState("upcoming");
   const [selectedTaskId, setSelectedTaskId] = useState(null);
   const [issueDraft, setIssueDraft] = useState("");
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    const token = localStorage.getItem("token");
-    if (!token) {
-      navigate("/login", { replace: true });
-      return;
-    }
-
-    async function verifyTechnician() {
-      try {
-        const response = await fetch("/api/auth/me", {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        if (response.status === 401 || response.status === 403) {
-          localStorage.removeItem("token");
-          localStorage.removeItem("user");
-          navigate("/login", { replace: true });
-          return;
-        }
-        if (!response.ok) throw new Error("Unable to verify your account.");
-
-        const data = await response.json();
-        const currentUser = data.user || data;
-        if (currentUser.role !== "technician") {
-          navigate(currentUser.role === "admin" ? "/dashboard" : "/book-hall", {
-            replace: true,
-          });
-          return;
-        }
-
-        setUser(currentUser);
-        setTasks(readTasks(currentUser.id));
-      } catch (verifyError) {
-        setError(verifyError.message || "Could not load your tasks.");
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    verifyTechnician();
-  }, [navigate]);
 
   const selectedTask = tasks.find((task) => task.id === selectedTaskId);
   const filteredTasks = useMemo(
@@ -214,10 +166,13 @@ function TechnicianTasks() {
     setError("");
   }
 
-  function handleLogout() {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-    navigate("/login", { replace: true });
+  async function handleLogout() {
+    try {
+      await logout();
+      navigate("/login", { replace: true });
+    } catch (logoutError) {
+      window.alert(logoutError.message);
+    }
   }
 
   function formatTaskDate(value) {

@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import CustomerBooking from "./CustomerBooking";
+import { useAuth } from "../hooks/useAuth";
 
 const monthlyRevenue = [
   { month: "Apr", amount: 7.4 },
@@ -271,7 +271,9 @@ function AdminDashboard({ user, onLogout }) {
         </a>
         <nav className="admin-navigation" aria-label="Admin navigation">
           <a className="admin-navigation-active" href="/dashboard" aria-current="page">Dashboard</a>
-          <span>Requests</span>
+          <NavLink to="/admin/bookings">Requests</NavLink>
+          <NavLink to="/admin/hall-images">Hall photos</NavLink>
+          <NavLink to="/profile">Profile</NavLink>
           <NavLink to="/hall-management">Halls</NavLink>
           <span>Technicians</span>
           <span>Reports</span>
@@ -350,70 +352,17 @@ function AdminDashboard({ user, onLogout }) {
 function Dashboard({ initialView = "dashboard" }) {
   const navigate = useNavigate();
 
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
-  const API_BASE_URL = import.meta.env.VITE_API_URL || "";
-
-  // Fetch authenticated user information
-  useEffect(() => {
-    const fetchUser = async () => {
-      const token = localStorage.getItem("token");
-
-      if (!token) {
-        navigate("/login", { replace: true });
-        return;
-      }
-
-      try {
-        const response = await fetch(
-          `${API_BASE_URL}/api/auth/me`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-              "Content-Type": "application/json",
-            },
-          }
-        );
-
-        if (response.status === 401 || response.status === 403) {
-          localStorage.removeItem("token");
-          localStorage.removeItem("user");
-          navigate("/login", { replace: true });
-          return;
-        }
-
-        if (!response.ok) {
-          throw new Error("Unable to load user information.");
-        }
-
-        const data = await response.json();
-        const currentUser = data.user || data;
-
-        if (currentUser.role === "technician") {
-          navigate("/coordinator-dashboard", { replace: true });
-          return;
-        }
-
-        setUser(currentUser);
-
-      } catch (err) {
-        setError(err.message);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchUser();
-  }, [navigate]);
+  const { user, logout } = useAuth();
 
   // Logout
-  const handleLogout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-    navigate("/login", { replace: true });
-  };
+  async function handleLogout() {
+    try {
+      await logout();
+      navigate("/login", { replace: true });
+    } catch (logoutError) {
+      window.alert(logoutError.message);
+    }
+  }
 
   // Format account creation date
   const formatDate = (date) => {
@@ -448,39 +397,6 @@ function Dashboard({ initialView = "dashboard" }) {
       hour12: true,
     });
   };
-
-  if (loading) {
-    return (
-      <div className="dashboard-loading">
-        <div className="loading-spinner"></div>
-        <p>Loading your dashboard...</p>
-        <style>{`
-          .dashboard-loading {
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 15px;
-            background: #0b1429;
-            color: #fff;
-            font-family: Arial, sans-serif;
-          }
-          .loading-spinner {
-            width: 40px;
-            height: 40px;
-            border: 4px solid #263957;
-            border-top-color: #f5bd43;
-            border-radius: 50%;
-            animation: spin 0.8s linear infinite;
-          }
-          @keyframes spin {
-            to { transform: rotate(360deg); }
-          }
-        `}</style>
-      </div>
-    );
-  }
 
   const userName =
     user?.name ||
@@ -1083,15 +999,14 @@ function Dashboard({ initialView = "dashboard" }) {
             Book Hall
           </NavLink>
 
-          <span className="sidebar-link sidebar-link-disabled" aria-disabled="true">
+          <NavLink to="/my-bookings" className="sidebar-link">
             <span className="sidebar-icon">▦</span>
             My Bookings
-          </span>
-
-          <span className="sidebar-link sidebar-link-disabled" aria-disabled="true">
-            <span className="sidebar-icon">♙</span>
+          </NavLink>
+          <NavLink to="/profile" className="sidebar-link">
+            <span className="sidebar-icon">▦</span>
             Profile
-          </span>
+          </NavLink>
 
         </div>
 
@@ -1179,11 +1094,6 @@ function Dashboard({ initialView = "dashboard" }) {
 
           </div>
 
-          {error && (
-            <div className="dashboard-error">
-              {error}
-            </div>
-          )}
 
           {/* FOUR INFORMATION CARDS */}
 
