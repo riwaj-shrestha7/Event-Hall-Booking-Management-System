@@ -1,0 +1,1 @@
+export const uploadUrl = (path) => `/uploads/${path}`;
