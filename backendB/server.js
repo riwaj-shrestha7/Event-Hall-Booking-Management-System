@@ -1,6 +1,6 @@
-
 import express from "express";
 import cookieParser from "cookie-parser";
+import cors from "cors";
 
 import hallsRoutes from "./src/routes/hallRoutes.js";
 import authRoutes from "./src/routes/authRoutes.js";
@@ -11,12 +11,23 @@ import { errorHandler } from "./src/middleware/errorHandler.js";
 
 import { initDb } from "./src/config/initDb.js";
 
+import path from "node:path";
+import profileRoutes from "./src/routes/profileRoutes.js";
+import bookingRoutes from "./src/routes/bookingRoutes.js";
+import { protect } from "./src/middleware/authMiddleware.js";
+import { UPLOAD_ROOT } from "./src/config/paths.js";
+
 const app = express();
 const PORT = 8000;
 
+app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
 app.use(express.json());
 app.use(cookieParser());
 app.use(logger);
+
+for (const folder of ["avatars", "halls"]) {
+  app.use(`/uploads/${folder}`, express.static(path.join(UPLOAD_ROOT, folder), { maxAge: "7d" }));
+}
 
 app.get("/", (req, res) => {
   res.send("Backend says hello to you!");
@@ -38,6 +49,9 @@ app.get("/api/about", (req, res) => {
 
 app.use("/api/halls", hallsRoutes);
 app.use("/api/auth", authRoutes);
+
+app.use("/api/profile", protect, profileRoutes);
+app.use("/api/bookings", protect, bookingRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
