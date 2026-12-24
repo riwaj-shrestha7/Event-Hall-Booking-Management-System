@@ -8,6 +8,14 @@ import Dashboard from "./pages/Dashboard";
 import HallManagement from "./pages/HallManagement";
 import CustomerBooking from "./pages/CustomerBooking";
 import TechnicianTasks from "./pages/TechnicianTasks";
+import ProtectedRoute from "./routes/ProtectedRoute";
+import GuestRoute from "./routes/GuestRoute";
+import RoleRoute from "./routes/RoleRoute";
+import AvatarRoute from "./routes/AvatarRoute";
+import TopBar from "./components/layout/TopBar";
+import Profile from "./pages/Profile";
+import Bookings from "./pages/Bookings";
+import HallImages from "./pages/HallImages";
 import "./App.css";
 
 function App() {
@@ -17,20 +25,42 @@ function App() {
       {/* Landing Page */}
       <Route path="/" element={<Home />} />
 
-      {/* Login Page */}
-      <Route path="/login" element={<Login />} />
+      <Route element={<GuestRoute />}>
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+      </Route>
 
-      {/* Register Page */}
-      <Route path="/register" element={<Register />} />
+      <Route element={<ProtectedRoute />}>
+        <Route element={<TopBar />}>
+          <Route path="/profile" element={<Profile />} />
+          <Route element={<AvatarRoute />}>
+            <Route element={<RoleRoute roles={["customer"]} />}>
+              <Route path="/my-bookings" element={<Bookings />} />
+            </Route>
+            <Route element={<RoleRoute roles={["admin"]} />}>
+              <Route path="/admin/bookings" element={<Bookings />} />
+              <Route path="/admin/hall-images" element={<HallImages />} />
+            </Route>
+          </Route>
+        </Route>
 
-      {/* Dashboard Page */}
-      <Route path="/dashboard" element={<Dashboard />} />
-
-      <Route path="/hall-management" element={<HallManagement />} />
-      <Route path="/book-hall" element={<Dashboard initialView="booking" />} />
-      <Route path="/halls" element={<CustomerBooking view="halls" />} />
-      <Route path="/technician-tasks" element={<TechnicianTasks />} />
-      <Route path="/coordinator-dashboard" element={<TechnicianTasks />} />
+        <Route element={<AvatarRoute />}>
+          <Route element={<RoleRoute roles={["admin", "customer"]} />}>
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/book-hall" element={<Dashboard initialView="booking" />} />
+          </Route>
+          <Route element={<RoleRoute roles={["admin"]} />}>
+            <Route path="/hall-management" element={<HallManagement />} />
+          </Route>
+          <Route element={<RoleRoute roles={["customer"]} />}>
+            <Route path="/halls" element={<CustomerBooking view="halls" />} />
+          </Route>
+          <Route element={<RoleRoute roles={["technician"]} />}>
+            <Route path="/technician-tasks" element={<TechnicianTasks />} />
+            <Route path="/coordinator-dashboard" element={<TechnicianTasks />} />
+          </Route>
+        </Route>
+      </Route>
 
       {/* Terms and Conditions */}
       <Route
