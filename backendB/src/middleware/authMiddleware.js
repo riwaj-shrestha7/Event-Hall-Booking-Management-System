@@ -3,15 +3,9 @@ import { findById } from "../models/userModel.js";
 import { AppError } from "../utils/AppError.js";
 
 // Protects a route: only requests with a valid JWT may continue.
-// The token is read from the cookie (set at login) or from an
-// "Authorization: Bearer <token>" header.
+// The token is read from the httpOnly cookie set at login.
 export async function protect(req, res, next) {
-  let token = req.cookies?.[COOKIE_NAME];
-
-  const header = req.headers.authorization;
-  if (!token && header && header.startsWith("Bearer ")) {
-    token = header.slice(7);
-  }
+  const token = req.cookies?.[COOKIE_NAME];
 
   if (!token) {
     throw new AppError("Not authenticated. Please log in.", 401);
@@ -31,4 +25,13 @@ export async function protect(req, res, next) {
 
   req.user = user;
   next();
+}
+
+export function authorize(...roles) {
+  return (req, res, next) => {
+    if (!req.user || !roles.includes(req.user.role)) {
+      throw new AppError("You do not have permission to do this", 403);
+    }
+    next();
+  };
 }
