@@ -1,0 +1,22 @@
+.page { width: min(100% - 2rem, 1600px); margin: 0 auto; padding: 2rem 0; }
+.page > * + * { margin-top: 1rem; }
+.page ul { list-style: none; }
+.page img { max-width: 100%; }
+.page button, .page input { padding: .6rem .9rem; border: 1px solid #52617f; border-radius: 4px; background: #1c2740; color: #fff; max-width: 100%; }
+.page label { display: flex; flex-direction: column; gap: .5rem; }
+.top-bar { display: flex; flex-wrap: wrap; gap: 1.25rem; align-items: center; padding: .75rem clamp(1rem, 3vw, 3rem); background: #111a2e; border-bottom: 1px solid #293650; }
+.top-bar a { color: #fff; text-decoration: none; }
+.top-bar a.active { color: #f5b942; }
+.top-bar-profile { margin-left: auto; display: flex; align-items: center; gap: .5rem; }
+.top-bar img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
+.avatar-large { width: 160px; height: 160px; border-radius: 50%; object-fit: cover; }
+.booking-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; padding: 1.25rem 0; border-bottom: 1px solid #293650; }
+.booking-row form, .row-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 1.5rem; }
+.photo-grid img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+
+/* Landing page: photo hero, left aligned, full width */
+.home-page .home-hero { max-width: none; min-height: 65vh; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; text-align: left; padding: clamp(1.5rem, 6vw, 6rem);
+  background: linear-gradient(0deg, rgba(11,18,34,.92), rgba(11,18,34,.25)), url("https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=2000&q=80") center / cover; }
+.home-page .home-buttons { justify-content: flex-start; flex-wrap: wrap; }
+.container { max-width: 1600px; }
