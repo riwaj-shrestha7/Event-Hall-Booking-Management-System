@@ -1,0 +1,573 @@
+{
+ "info": {
+  "name": "HallMate",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "variable": [
+  {
+   "key": "baseUrl",
+   "value": "http://localhost:8000/api"
+  },
+  {
+   "key": "customerEmail",
+   "value": "customer1@test.com"
+  },
+  {
+   "key": "password",
+   "value": "Password123"
+  },
+  {
+   "key": "adminEmail",
+   "value": "your-admin@email"
+  },
+  {
+   "key": "adminPassword",
+   "value": "your-admin-password"
+  },
+  {
+   "key": "hallId",
+   "value": ""
+  },
+  {
+   "key": "bookingId",
+   "value": ""
+  }
+ ],
+ "item": [
+  {
+   "name": "Health",
+   "request": {
+    "method": "GET",
+    "header": [],
+    "url": "{{baseUrl}}/health"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 200', () => pm.response.to.have.status(200));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Register",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{baseUrl}}/auth/register",
+    "body": {
+     "mode": "raw",
+     "raw": "{\"name\": \"Test User\", \"email\": \"{{customerEmail}}\", \"password\": \"{{password}}\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 201', () => pm.response.to.have.status(201));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Login admin",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{baseUrl}}/auth/login",
+    "body": {
+     "mode": "raw",
+     "raw": "{\"email\": \"{{adminEmail}}\", \"password\": \"{{adminPassword}}\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 200', () => pm.response.to.have.status(200));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Create hall",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{baseUrl}}/halls",
+    "body": {
+     "mode": "raw",
+     "raw": "{\"name\": \"Test Hall\", \"location\": \"Kathmandu\", \"capacity\": 200, \"price_per_day\": 5000, \"description\": \"Test\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 201', () => pm.response.to.have.status(201));",
+       "pm.collectionVariables.set('hallId', pm.response.json().hall.id);"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "List halls",
+   "request": {
+    "method": "GET",
+    "header": [],
+    "url": "{{baseUrl}}/halls"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 200', () => pm.response.to.have.status(200));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Get hall",
+   "request": {
+    "method": "GET",
+    "header": [],
+    "url": "{{baseUrl}}/halls/{{hallId}}"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 200', () => pm.response.to.have.status(200));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Update hall",
+   "request": {
+    "method": "PUT",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{baseUrl}}/halls/{{hallId}}",
+    "body": {
+     "mode": "raw",
+     "raw": "{\"name\": \"Test Hall\", \"location\": \"Kathmandu\", \"capacity\": 200, \"price_per_day\": 5000, \"description\": \"Test\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 200', () => pm.response.to.have.status(200));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Upload hall image",
+   "request": {
+    "method": "PUT",
+    "header": [],
+    "url": "{{baseUrl}}/halls/{{hallId}}/image",
+    "body": {
+     "mode": "formdata",
+     "formdata": [
+      {
+       "key": "image",
+       "type": "file",
+       "src": "sample.png"
+      }
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 200', () => pm.response.to.have.status(200));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Login customer",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{baseUrl}}/auth/login",
+    "body": {
+     "mode": "raw",
+     "raw": "{\"email\": \"{{customerEmail}}\", \"password\": \"{{password}}\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 200', () => pm.response.to.have.status(200));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Me",
+   "request": {
+    "method": "GET",
+    "header": [],
+    "url": "{{baseUrl}}/auth/me"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 200', () => pm.response.to.have.status(200));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Booking without picture",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{baseUrl}}/bookings",
+    "body": {
+     "mode": "raw",
+     "raw": "{\"hall_id\": \"{{hallId}}\", \"event_date\": \"2030-01-15\", \"time_slot\": \"4:00 PM - 8:00 PM\", \"guests\": 50}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 403', () => pm.response.to.have.status(403));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Upload avatar",
+   "request": {
+    "method": "PUT",
+    "header": [],
+    "url": "{{baseUrl}}/profile/avatar",
+    "body": {
+     "mode": "formdata",
+     "formdata": [
+      {
+       "key": "avatar",
+       "type": "file",
+       "src": "sample.png"
+      }
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 200', () => pm.response.to.have.status(200));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Create booking",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{baseUrl}}/bookings",
+    "body": {
+     "mode": "raw",
+     "raw": "{\"hall_id\": \"{{hallId}}\", \"event_date\": \"2030-01-15\", \"time_slot\": \"4:00 PM - 8:00 PM\", \"guests\": 50}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 201', () => pm.response.to.have.status(201));",
+       "pm.collectionVariables.set('bookingId', pm.response.json().id);"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "List my bookings",
+   "request": {
+    "method": "GET",
+    "header": [],
+    "url": "{{baseUrl}}/bookings"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 200', () => pm.response.to.have.status(200));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Get booking",
+   "request": {
+    "method": "GET",
+    "header": [],
+    "url": "{{baseUrl}}/bookings/{{bookingId}}"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 200', () => pm.response.to.have.status(200));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Update booking",
+   "request": {
+    "method": "PUT",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{baseUrl}}/bookings/{{bookingId}}",
+    "body": {
+     "mode": "raw",
+     "raw": "{\"hall_id\": \"{{hallId}}\", \"event_date\": \"2030-01-15\", \"time_slot\": \"4:00 PM - 8:00 PM\", \"guests\": 60}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 200', () => pm.response.to.have.status(200));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Customer cannot approve",
+   "request": {
+    "method": "PATCH",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{baseUrl}}/bookings/{{bookingId}}/status",
+    "body": {
+     "mode": "raw",
+     "raw": "{\"status\": \"approved\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 403', () => pm.response.to.have.status(403));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Delete avatar",
+   "request": {
+    "method": "DELETE",
+    "header": [],
+    "url": "{{baseUrl}}/profile/avatar"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 200', () => pm.response.to.have.status(200));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Logout",
+   "request": {
+    "method": "POST",
+    "header": [],
+    "url": "{{baseUrl}}/auth/logout"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 200', () => pm.response.to.have.status(200));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Login admin again",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{baseUrl}}/auth/login",
+    "body": {
+     "mode": "raw",
+     "raw": "{\"email\": \"{{adminEmail}}\", \"password\": \"{{adminPassword}}\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 200', () => pm.response.to.have.status(200));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Approve booking",
+   "request": {
+    "method": "PATCH",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{baseUrl}}/bookings/{{bookingId}}/status",
+    "body": {
+     "mode": "raw",
+     "raw": "{\"status\": \"approved\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 200', () => pm.response.to.have.status(200));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Delete booking",
+   "request": {
+    "method": "DELETE",
+    "header": [],
+    "url": "{{baseUrl}}/bookings/{{bookingId}}"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 200', () => pm.response.to.have.status(200));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Delete hall",
+   "request": {
+    "method": "DELETE",
+    "header": [],
+    "url": "{{baseUrl}}/halls/{{hallId}}"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 200', () => pm.response.to.have.status(200));"
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}
