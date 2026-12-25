@@ -1,0 +1,93 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { createBooking } from "../../api/bookings";
+
+const SERVICES = [
+  ["catering", "Catering (per plate)", 900],
+  ["stage", "Stage decoration", 15000],
+  ["sound", "Sound and lighting", 8000],
+];
+const money = (value) => `NPR ${Number(value).toLocaleString("en-IN")}`;
+const to12 = (value) => {
+  const [hour, minute] = value.split(":").map(Number);
+  return `${hour % 12 || 12}:${String(minute).padStart(2, "0")} ${hour < 12 ? "AM" : "PM"}`;
+};
+
+export default function BookingForm({ hall }) {
+  const navigate = useNavigate();
+  const [guests, setGuests] = useState("");
+  const [services, setServices] = useState([]);
+  const [error, setError] = useState("");
+  const [sending, setSending] = useState(false);
+
+  const lines = [["Hall rental", Number(hall.price_per_day)]];
+  SERVICES.filter(([key]) => services.includes(key)).forEach(([key, label, price]) => {
+    const perGuest = key === "catering";
+    lines.push([perGuest ? `Catering ${Number(guests)} x ${price}` : label, price * (perGuest ? Number(guests) : 1)]);
+  });
+  const total = lines.reduce((sum, [, value]) => sum + value, 0);
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    const data = new FormData(event.target);
+    setSending(true);
+    setError("");
+    try {
+      await createBooking({
+        hall_id: hall.id,
+        event_type: data.get("event_type"),
+        event_date: data.get("event_date"),
+        time_slot: `${to12(data.get("start"))} - ${to12(data.get("end"))}`,
+        guests,
+        services,
+      });
+      navigate("/my-bookings");
+    } catch (e) {
+      setError(e.message);
+      setSending(false);
+    }
+  }
+
+  const toggle = (key) =>
+    setServices((list) => (list.includes(key) ? list.filter((item) => item !== key) : [...list, key]));
+
+  return (
+    <form className="cd-card bh-form" onSubmit={handleSubmit}>
+      <h1>Book {hall.name}</h1>
+      <p className="cd-muted">{hall.location}, up to {hall.capacity} guests, {money(hall.price_per_day)} per day</p>
+      <div className="bh-fields">
+        <label>Event type
+          <select name="event_type">
+            {["Wedding reception", "Birthday", "Corporate event", "Other"].map((type) => <option key={type}>{type}</option>)}
+          </select>
+        </label>
+        <label>Date<input name="event_date" type="date" min={new Date().toLocaleDateString("en-CA")} required /></label>
+        <label>Start time<input name="start" type="time" required /></label>
+        <label>End time<input name="end" type="time" required /></label>
+        <label>Guests
+          <input type="number" min="1" max={hall.capacity} value={guests} onChange={(e) => setGuests(e.target.value)} required />
+        </label>
+      </div>
+
+      <h2>Additional services</h2>
+      {SERVICES.map(([key, label, price]) => (
+        <label className="bh-service" key={key}>
+          <input type="checkbox" checked={services.includes(key)} onChange={() => toggle(key)} />
+          <span>{label}</span>
+          <strong>{money(price)}</strong>
+        </label>
+      ))}
+
+      <dl className="bh-bill">
+        {lines.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{money(value)}</dd></div>)}
+        <div className="mb-total"><dt>Total</dt><dd>{money(total)}</dd></div>
+      </dl>
+
+      {error && <p role="alert">{error}</p>}
+      <div className="bh-actions">
+        <button type="button" onClick={() => navigate("/book-hall")}>Cancel</button>
+        <button className="bh-primary" disabled={sending}>Send booking request</button>
+      </div>
+    </form>
+  );
+}
