@@ -1,7 +1,7 @@
 const HOME = {
   admin: "/dashboard",
   technician: "/coordinator-dashboard",
-  customer: "/book-hall",
+  customer: "/dashboard",
 };
 
 export const homeFor = (role) => HOME[role] || "/";
