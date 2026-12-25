@@ -1,0 +1,54 @@
+.cd { min-height: 100vh; background: #08132b; color: #fff; }
+.cd a { color: #ff9416; text-decoration: none; }
+.cd h1 { font-size: 1.9rem; }
+.cd h2 { font-size: 1.1rem; }
+.cd h3 { font-size: 1rem; margin-top: .5rem; }
+.cd-muted { color: #a9bbe6; }
+.cd-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem clamp(1rem, 3vw, 3rem); border-bottom: 1px solid #1d2c50; }
+.cd .cd-brand { color: #fff; font-size: 1.4rem; font-weight: 700; }
+.cd-brand span { color: #ff9416; }
+.cd-header nav { display: flex; flex-wrap: wrap; gap: 2rem; }
+.cd .cd-header nav a { color: #a9bbe6; padding-bottom: .4rem; border-bottom: 2px solid transparent; }
+.cd .cd-header nav a.active { color: #fff; border-color: #ff9416; }
+.cd-user { position: relative; }
+.cd-user summary { display: flex; align-items: center; gap: .5rem; cursor: pointer; }
+.cd-user img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; }
+.cd-user div { position: absolute; right: 0; z-index: 5; display: grid; gap: .75rem; min-width: 140px; padding: 1rem; background: #101f40; border-radius: 8px; }
+.cd-user button { background: none; border: 0; color: #fff; text-align: left; cursor: pointer; }
+.cd main { width: min(100% - 2rem, 1500px); margin: 0 auto; padding: 2rem 0; }
+.cd-card { background: #0f1d3d; border: 1px solid #1d2f57; border-radius: 12px; padding: 1.25rem; }
+.cd-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.25rem; margin: 1.25rem 0; }
+.cd-stats .cd-card { display: grid; gap: .25rem; }
+.cd-stats strong { font-size: 1.6rem; }
+.cd-columns { display: grid; grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr); gap: 1.25rem; }
+.cd-columns > div, .cd aside { display: grid; gap: 1.25rem; align-content: start; }
+.cd-title, .cd-banner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: .75rem; }
+.cd-banner { margin: 0; }
+.cd-halls { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 1rem; }
+.cd-halls article { display: flex; flex-direction: column; gap: .25rem; }
+.cd-halls img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; }
+.cd .cd-button { display: block; margin-top: .75rem; padding: .55rem 1rem; text-align: center; border: 1px solid #ff9416; border-radius: 8px; font-weight: 600; }
+.cd .cd-solid { background: #ff9416; color: #08132b; }
+.cd-next { display: flex; gap: 1rem; }
+.cd-next img { width: 96px; height: 72px; object-fit: cover; border-radius: 8px; }
+.cd-badge { padding: .2rem .7rem; border-radius: 999px; background: #5a4310; text-transform: capitalize; font-size: .85rem; }
+.cd-badge.approved { background: #0c5b4a; }
+@media (max-width: 900px) { .cd-columns { grid-template-columns: minmax(0, 1fr); } }
+.mb-overview { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 1.5rem; }
+.mb-overview img { width: 100%; height: 100%; max-height: 360px; object-fit: cover; border-radius: 10px; }
+.mb-steps { list-style: none; display: grid; gap: 1rem; }
+.mb-steps li { display: flex; gap: 1rem; }
+.mb-steps li > span { flex: 0 0 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: #2a3a63; }
+.mb-steps li.done > span { background: #3fcf8e; color: #08132b; }
+.mb-summary, .mb-overview, .mb-form { margin-top: 1rem; }
+.mb-summary div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; padding: .25rem 0; }
+.mb-total { font-size: 1.15rem; font-weight: 700; color: #ffb52b; }
+.mb-actions, .mb-tabs, .mb-form { display: flex; flex-wrap: wrap; gap: 1rem; }
+.mb-actions { margin-top: 1rem; }
+.mb-actions button { flex: 1 1 220px; }
+.mb-tabs { margin-bottom: 1.25rem; }
+.mb-form label { display: grid; gap: .25rem; }
+.mb-actions button, .mb-tabs button, .mb-form button, .mb-form input { padding: .7rem 1rem; border: 1px solid #2f4575; border-radius: 8px; background: #0f1d3d; color: #fff; }
+.mb-actions .mb-primary, .mb-tabs button.active { background: #5b7ff0; border-color: #5b7ff0; }
+.cd .cd-halls { margin-top: 1rem; }
+@media (max-width: 900px) { .mb-overview { grid-template-columns: minmax(0, 1fr); } }
