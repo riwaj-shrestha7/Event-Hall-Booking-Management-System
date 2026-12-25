@@ -22,7 +22,7 @@ export async function createBookingsTable() {
 
 const SELECT = `
   SELECT b.id, b.user_id, b.hall_id, to_char(b.event_date, 'YYYY-MM-DD') AS event_date,
-         b.time_slot, b.guests, b.status, h.name AS hall_name, u.name AS customer_name
+         b.time_slot, b.guests, b.status, b.created_at, h.name AS hall_name, u.name AS customer_name
   FROM bookings b
   JOIN halls h ON h.id = b.hall_id
   JOIN users u ON u.id = b.user_id`;
