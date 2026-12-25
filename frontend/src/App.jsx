@@ -4,10 +4,9 @@ import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import TermsAndConditions from "./pages/TermsAndConditions";
-import Dashboard from "./pages/Dashboard";
 import DashboardRoute from "./routes/DashboardRoute";
 import HallManagement from "./pages/HallManagement";
-import CustomerBooking from "./pages/CustomerBooking";
+import BookHall from "./pages/BookHall";
 import TechnicianTasks from "./pages/TechnicianTasks";
 import ProtectedRoute from "./routes/ProtectedRoute";
 import GuestRoute from "./routes/GuestRoute";
@@ -17,6 +16,8 @@ import TopBar from "./components/layout/TopBar";
 import Profile from "./pages/Profile";
 import Bookings from "./pages/Bookings";
 import MyBookings from "./pages/MyBookings";
+import Saved from "./pages/Saved";
+import Notifications from "./pages/Notifications";
 import HallImages from "./pages/HallImages";
 import "./App.css";
 
@@ -46,14 +47,16 @@ function App() {
         <Route element={<AvatarRoute />}>
           <Route element={<RoleRoute roles={["admin", "customer"]} />}>
             <Route path="/dashboard" element={<DashboardRoute />} />
-            <Route path="/book-hall" element={<Dashboard initialView="booking" />} />
           </Route>
           <Route element={<RoleRoute roles={["admin"]} />}>
             <Route path="/hall-management" element={<HallManagement />} />
           </Route>
           <Route element={<RoleRoute roles={["customer"]} />}>
-            <Route path="/halls" element={<CustomerBooking view="halls" />} />
+            <Route path="/halls" element={<BookHall />} />
+            <Route path="/book-hall" element={<BookHall />} />
             <Route path="/my-bookings" element={<MyBookings />} />
+            <Route path="/saved" element={<Saved />} />
+            <Route path="/notifications" element={<Notifications />} />
           </Route>
           <Route element={<RoleRoute roles={["technician"]} />}>
             <Route path="/technician-tasks" element={<TechnicianTasks />} />
