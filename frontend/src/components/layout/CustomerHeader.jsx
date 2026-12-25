@@ -12,6 +12,8 @@ export default function CustomerHeader({ onError }) {
           <NavLink to="/dashboard">Dashboard</NavLink>
           <NavLink to="/my-bookings">My Bookings</NavLink>
           <NavLink to="/book-hall">Book Hall</NavLink>
+          <NavLink to="/saved">Saved</NavLink>
+          <NavLink to="/notifications">Notifications</NavLink>
         </nav>
         <details className="cd-user">
           <summary>
