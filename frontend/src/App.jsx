@@ -14,7 +14,9 @@ import RoleRoute from "./routes/RoleRoute";
 import AvatarRoute from "./routes/AvatarRoute";
 import TopBar from "./components/layout/TopBar";
 import Profile from "./pages/Profile";
-import Bookings from "./pages/Bookings";
+import AdminBookings from "./pages/AdminBookings";
+import AdminPayments from "./pages/AdminPayments";
+import AdminNotifications from "./pages/AdminNotifications";
 import MyBookings from "./pages/MyBookings";
 import Saved from "./pages/Saved";
 import Notifications from "./pages/Notifications";
@@ -38,8 +40,7 @@ function App() {
           <Route path="/profile" element={<Profile />} />
           <Route element={<AvatarRoute />}>
             <Route element={<RoleRoute roles={["admin"]} />}>
-              <Route path="/admin/bookings" element={<Bookings />} />
-              <Route path="/admin/hall-images" element={<HallImages />} />
+                            <Route path="/admin/hall-images" element={<HallImages />} />
             </Route>
           </Route>
         </Route>
@@ -50,6 +51,9 @@ function App() {
           </Route>
           <Route element={<RoleRoute roles={["admin"]} />}>
             <Route path="/hall-management" element={<HallManagement />} />
+            <Route path="/admin/bookings" element={<AdminBookings />} />
+            <Route path="/admin/payments" element={<AdminPayments />} />
+            <Route path="/admin/notifications" element={<AdminNotifications />} />
           </Route>
           <Route element={<RoleRoute roles={["customer"]} />}>
             <Route path="/halls" element={<BookHall />} />
