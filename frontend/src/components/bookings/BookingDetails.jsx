@@ -10,7 +10,7 @@ export default function BookingDetails({ booking, hall, onSave, onCancel }) {
   const approved = booking.status === "approved";
   const rejected = booking.status === "rejected";
   const past = booking.event_date < today;
-  const price = `NPR ${Number(hall?.price_per_day || 0).toLocaleString("en-IN")}`;
+  const price = `NPR ${Number(booking.total ?? hall?.price_per_day ?? 0).toLocaleString("en-IN")}`;
 
   const steps = [
     ["Booking request submitted", `Sent ${formatDate(booking.created_at)}`, true],
@@ -54,7 +54,7 @@ export default function BookingDetails({ booking, hall, onSave, onCancel }) {
 
       <dl className="cd-card mb-summary">
         <div><dt>Hall</dt><dd>{booking.hall_name}</dd></div>
-        <div><dt>Event details</dt><dd>{booking.guests} guests, {booking.time_slot}</dd></div>
+        <div><dt>Event details</dt><dd>{booking.event_type && `${booking.event_type}, `}{booking.guests} guests, {booking.time_slot}</dd></div>
         <div className="mb-total"><dt>Total amount</dt><dd>{price}</dd></div>
       </dl>
 
