@@ -15,6 +15,12 @@ export async function createBookingsTable() {
     )
   `);
   await pool.query(`
+    ALTER TABLE bookings
+      ADD COLUMN IF NOT EXISTS event_type VARCHAR(40),
+      ADD COLUMN IF NOT EXISTS services TEXT[] NOT NULL DEFAULT '{}',
+      ADD COLUMN IF NOT EXISTS total NUMERIC(12, 2)
+  `);
+  await pool.query(`
     CREATE UNIQUE INDEX IF NOT EXISTS bookings_slot_unique
     ON bookings (hall_id, event_date, time_slot) WHERE status <> 'rejected'
   `);
@@ -22,7 +28,7 @@ export async function createBookingsTable() {
 
 const SELECT = `
   SELECT b.id, b.user_id, b.hall_id, to_char(b.event_date, 'YYYY-MM-DD') AS event_date,
-         b.time_slot, b.guests, b.status, b.created_at, h.name AS hall_name, u.name AS customer_name
+         b.time_slot, b.guests, b.status, b.created_at, b.event_type, b.services, b.total, h.name AS hall_name, u.name AS customer_name
   FROM bookings b
   JOIN halls h ON h.id = b.hall_id
   JOIN users u ON u.id = b.user_id`;
@@ -38,22 +44,33 @@ export async function findById(id) {
   return result.rows[0];
 }
 
-export async function create(userId, { hall_id, event_date, time_slot, guests }) {
+export async function create(userId, data) {
+  const { hall_id, event_date, time_slot, guests, event_type, services, total } = data;
   const result = await pool.query(
-    `INSERT INTO bookings (user_id, hall_id, event_date, time_slot, guests)
-     VALUES ($1, $2, $3, $4, $5) RETURNING id`,
-    [userId, hall_id, event_date, time_slot, guests]
+    `INSERT INTO bookings (user_id, hall_id, event_date, time_slot, guests, event_type, services, total)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
+    [userId, hall_id, event_date, time_slot, guests, event_type, services, total]
   );
   return findById(result.rows[0].id);
 }
 
-export async function update(id, { event_date, time_slot, guests }) {
+export async function update(id, { event_date, time_slot, guests, event_type, services, total }) {
   await pool.query(
-    `UPDATE bookings SET event_date = $1, time_slot = $2, guests = $3, status = 'pending'
-     WHERE id = $4`,
-    [event_date, time_slot, guests, id]
+    `UPDATE bookings SET event_date = $1, time_slot = $2, guests = $3, status = 'pending',
+       event_type = $4, services = $5, total = $6
+     WHERE id = $7`,
+    [event_date, time_slot, guests, event_type, services, total, id]
   );
   return findById(id);
+}
+
+export async function findSlots(hallId, date, excludeId) {
+  const result = await pool.query(
+    `SELECT time_slot FROM bookings
+     WHERE hall_id = $1 AND event_date = $2 AND status <> 'rejected' AND id <> $3`,
+    [hallId, date, excludeId]
+  );
+  return result.rows.map((row) => row.time_slot);
 }
 
 export async function setStatus(id, status) {

@@ -1,3 +1,4 @@
+import { SERVICES, parseSlot, calculateTotal } from "../utils/bookingRules.js";
 import { AppError } from "../utils/AppError.js";
 import * as Booking from "../models/bookingModel.js";
 import { findById as findHall } from "../models/hallModel.js";
@@ -8,7 +9,7 @@ function parseId(value) {
   return id;
 }
 
-async function readBooking(body, hallId) {
+async function readBooking(body, hallId, current) {
   const { event_date, time_slot, guests } = body ?? {};
   const date = new Date(`${event_date}T00:00:00Z`);
   const today = new Date().toLocaleDateString("en-CA");
@@ -25,7 +26,28 @@ async function readBooking(body, hallId) {
   if (!Number.isInteger(count) || count < 1 || count > hall.capacity) {
     throw new AppError(`Guests must be between 1 and ${hall.capacity}`, 400);
   }
-  return { hall_id: hall.id, event_date, time_slot: time_slot.trim(), guests: count };
+  const slot = parseSlot(time_slot.trim());
+  if (!slot || slot[1] <= slot[0]) {
+    throw new AppError("Time must look like 11:00 AM - 4:00 PM and end after it starts", 400);
+  }
+  const taken = await Booking.findSlots(hall.id, event_date, current?.id ?? 0);
+  const clash = taken.map(parseSlot).some((other) => other && slot[0] < other[1] && other[0] < slot[1]);
+  if (clash) throw new AppError("The hall is already booked at that time", 409);
+
+  const eventType = body.event_type ?? current?.event_type ?? "Other";
+  if (typeof eventType !== "string" || eventType.length > 40) {
+    throw new AppError("Invalid event type", 400);
+  }
+  const chosen = body.services ?? current?.services ?? [];
+  if (!Array.isArray(chosen) || !chosen.every((key) => Object.hasOwn(SERVICES, key))) {
+    throw new AppError("Invalid service", 400);
+  }
+  const services = [...new Set(chosen)];
+
+  return {
+    hall_id: hall.id, event_date, time_slot: time_slot.trim(), guests: count,
+    event_type: eventType, services, total: calculateTotal(hall.price_per_day, count, services),
+  };
 }
 
 async function ownBooking(req) {
@@ -53,7 +75,7 @@ export async function createBooking(req, res) {
 
 export async function updateBooking(req, res) {
   const booking = await ownBooking(req);
-  const data = await readBooking(req.body, booking.hall_id);
+  const data = await readBooking(req.body, booking.hall_id, booking);
   res.json(await Booking.update(booking.id, data));
 }
 
