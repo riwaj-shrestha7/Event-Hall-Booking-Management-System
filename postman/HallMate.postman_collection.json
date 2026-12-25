@@ -31,6 +31,10 @@
   {
    "key": "bookingId",
    "value": ""
+  },
+  {
+   "key": "serviceId",
+   "value": ""
   }
  ],
  "item": [
@@ -213,6 +217,97 @@
       }
      ]
     }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 200', () => pm.response.to.have.status(200));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "List services",
+   "request": {
+    "method": "GET",
+    "header": [],
+    "url": "{{baseUrl}}/services"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 200', () => pm.response.to.have.status(200));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Create service",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{baseUrl}}/services",
+    "body": {
+     "mode": "raw",
+     "raw": "{\"name\": \"Test service {{$timestamp}}\", \"category\": \"Media\", \"price\": 5000}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 201', () => pm.response.to.have.status(201));",
+       "pm.collectionVariables.set('serviceId', pm.response.json().id);"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Update service",
+   "request": {
+    "method": "PUT",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{baseUrl}}/services/{{serviceId}}",
+    "body": {
+     "mode": "raw",
+     "raw": "{\"name\": \"Test service {{$timestamp}}\", \"category\": \"Media\", \"price\": 6000}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 200', () => pm.response.to.have.status(200));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Delete service",
+   "request": {
+    "method": "DELETE",
+    "header": [],
+    "url": "{{baseUrl}}/services/{{serviceId}}"
    },
    "event": [
     {
@@ -430,6 +525,87 @@
     "body": {
      "mode": "raw",
      "raw": "{\"status\": \"approved\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 403', () => pm.response.to.have.status(403));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Save hall",
+   "request": {
+    "method": "POST",
+    "header": [],
+    "url": "{{baseUrl}}/saved/{{hallId}}"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 201', () => pm.response.to.have.status(201));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "List saved halls",
+   "request": {
+    "method": "GET",
+    "header": [],
+    "url": "{{baseUrl}}/saved"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 200', () => pm.response.to.have.status(200));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Remove saved hall",
+   "request": {
+    "method": "DELETE",
+    "header": [],
+    "url": "{{baseUrl}}/saved/{{hallId}}"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 200', () => pm.response.to.have.status(200));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Customer cannot add service",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{baseUrl}}/services",
+    "body": {
+     "mode": "raw",
+     "raw": "{\"name\": \"Test service {{$timestamp}}\", \"category\": \"Media\", \"price\": 5000}"
     }
    },
    "event": [
