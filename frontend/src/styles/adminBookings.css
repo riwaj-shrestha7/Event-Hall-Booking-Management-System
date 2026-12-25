@@ -1,0 +1,19 @@
+.ab-scroll { overflow-x: auto; margin-top: 1rem; }
+.ab-table { width: 100%; min-width: 760px; border-collapse: separate; border-spacing: 0 .6rem; text-align: left; }
+.ab-table th { color: #a9bbe6; padding: 0 1rem; font-weight: 600; }
+.ab-table td { padding: .8rem 1rem; background: #13244a; }
+.ab-table td:first-child { border-radius: 10px 0 0 10px; }
+.ab-table td:last-child { border-radius: 0 10px 10px 0; }
+.ab-table button { padding: .55rem 1rem; margin-right: .5rem; border: 1px solid #5b7ff0; border-radius: 8px; background: none; color: #fff; cursor: pointer; }
+.ab-table .ab-approve { background: #3b6fe0; }
+.ab-table .ab-reject { border-color: #e0455a; color: #ff7b8c; }
+.ab-table button:disabled { opacity: .4; cursor: default; }
+.ab-actions { white-space: nowrap; }
+.cd-badge.rejected, .cd-badge.conflict { background: #6b1c2b; }
+.ab-add, .ab-outline { padding: .65rem 1.2rem; border: 1px solid #2f4575; border-radius: 8px; background: none; color: #fff; cursor: pointer; }
+.ab-add { background: #ff9416; border-color: #ff9416; color: #08132b; font-weight: 700; }
+.ab-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .75rem; margin: 1rem 0; padding: 1rem; border: 1px solid #2f4575; border-radius: 10px; }
+.ab-form label { display: grid; gap: .3rem; flex: 1 1 180px; }
+.ab-form input, .ab-form select, .ab-form button { padding: .6rem .9rem; border: 1px solid #2f4575; border-radius: 8px; background: #0f1d3d; color: #fff; }
+.ab-form div { display: flex; gap: .5rem; }
+.ab-form .ab-reject { border-color: #e0455a; color: #ff7b8c; }
