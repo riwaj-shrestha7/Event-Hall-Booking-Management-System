@@ -15,7 +15,10 @@ function CustomerBooking({ view = "book", embedded = false }) {
   const { user, logout } = useAuth();
   const [halls, setHalls] = useState([]);
   const [selectedHallId, setSelectedHallId] = useState(
-    () => localStorage.getItem("hallmate-selected-hall") || ""
+    () =>
+      new URLSearchParams(window.location.search).get("hall") ||
+      localStorage.getItem("hallmate-selected-hall") ||
+      ""
   );
   const [loadingHalls, setLoadingHalls] = useState(true);
   const [error, setError] = useState("");
