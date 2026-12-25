@@ -1,12 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { createBooking } from "../../api/bookings";
+import { getServices } from "../../api/services";
 
-const SERVICES = [
-  ["catering", "Catering (per plate)", 900],
-  ["stage", "Stage decoration", 15000],
-  ["sound", "Sound and lighting", 8000],
-];
 const money = (value) => `NPR ${Number(value).toLocaleString("en-IN")}`;
 const to12 = (value) => {
   const [hour, minute] = value.split(":").map(Number);
@@ -19,11 +15,18 @@ export default function BookingForm({ hall }) {
   const [services, setServices] = useState([]);
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
+  const [available, setAvailable] = useState([]);
+
+  useEffect(() => {
+    getServices().then(setAvailable).catch((e) => setError(e.message));
+  }, []);
 
   const lines = [["Hall rental", Number(hall.price_per_day)]];
-  SERVICES.filter(([key]) => services.includes(key)).forEach(([key, label, price]) => {
-    const perGuest = key === "catering";
-    lines.push([perGuest ? `Catering ${Number(guests)} x ${price}` : label, price * (perGuest ? Number(guests) : 1)]);
+  available.filter((service) => services.includes(service.code)).forEach((service) => {
+    const price = Number(service.price);
+    lines.push(service.per_guest
+      ? [`${service.name} ${Number(guests)} x ${price}`, price * Number(guests)]
+      : [service.name, price]);
   });
   const total = lines.reduce((sum, [, value]) => sum + value, 0);
 
@@ -70,11 +73,11 @@ export default function BookingForm({ hall }) {
       </div>
 
       <h2>Additional services</h2>
-      {SERVICES.map(([key, label, price]) => (
-        <label className="bh-service" key={key}>
-          <input type="checkbox" checked={services.includes(key)} onChange={() => toggle(key)} />
-          <span>{label}</span>
-          <strong>{money(price)}</strong>
+      {available.map((service) => (
+        <label className="bh-service" key={service.id}>
+          <input type="checkbox" checked={services.includes(service.code)} onChange={() => toggle(service.code)} />
+          <span>{service.name}{service.per_guest && " (per plate)"}</span>
+          <strong>{money(service.price)}</strong>
         </label>
       ))}
 
