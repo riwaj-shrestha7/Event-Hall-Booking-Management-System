@@ -13,6 +13,7 @@ import { initDb } from "./src/config/initDb.js";
 
 import path from "node:path";
 import profileRoutes from "./src/routes/profileRoutes.js";
+import savedRoutes from "./src/routes/savedRoutes.js";
 import bookingRoutes from "./src/routes/bookingRoutes.js";
 import { protect } from "./src/middleware/authMiddleware.js";
 import { UPLOAD_ROOT } from "./src/config/paths.js";
@@ -52,6 +53,7 @@ app.use("/api/auth", authRoutes);
 
 app.use("/api/profile", protect, profileRoutes);
 app.use("/api/bookings", protect, bookingRoutes);
+app.use("/api/saved", protect, savedRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
