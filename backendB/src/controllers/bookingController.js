@@ -1,4 +1,5 @@
-import { SERVICES, parseSlot, calculateTotal } from "../utils/bookingRules.js";
+import { findAll as findServices } from "../models/serviceModel.js";
+import { parseSlot, calculateTotal } from "../utils/bookingRules.js";
 import { AppError } from "../utils/AppError.js";
 import * as Booking from "../models/bookingModel.js";
 import { findById as findHall } from "../models/hallModel.js";
@@ -39,14 +40,17 @@ async function readBooking(body, hallId, current) {
     throw new AppError("Invalid event type", 400);
   }
   const chosen = body.services ?? current?.services ?? [];
-  if (!Array.isArray(chosen) || !chosen.every((key) => Object.hasOwn(SERVICES, key))) {
+  if (!Array.isArray(chosen)) throw new AppError("Invalid service", 400);
+  const available = await findServices();
+  const selected = available.filter((service) => chosen.includes(service.code));
+  if (body.services && selected.length !== new Set(chosen).size) {
     throw new AppError("Invalid service", 400);
   }
-  const services = [...new Set(chosen)];
+  const services = selected.map((service) => service.code);
 
   return {
     hall_id: hall.id, event_date, time_slot: time_slot.trim(), guests: count,
-    event_type: eventType, services, total: calculateTotal(hall.price_per_day, count, services),
+    event_type: eventType, services, total: calculateTotal(hall.price_per_day, count, selected),
   };
 }
 

@@ -42,7 +42,10 @@ export async function createHall(req, res) {
 
 export async function updateHall(req, res) {
   const id = parseId(req.params.id);
-  const hall = found(await Hall.update(id, readHall(req.body)));
+  let hall = found(await Hall.update(id, readHall(req.body)));
+  if (typeof req.body.is_active === "boolean") {
+    hall = await Hall.updateStatus(id, req.body.is_active);
+  }
   res.json({ message: "Hall updated successfully", hall });
 }
 

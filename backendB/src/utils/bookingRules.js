@@ -1,9 +1,3 @@
-export const SERVICES = {
-  catering: { price: 900, perGuest: true },
-  stage: { price: 15000 },
-  sound: { price: 8000 },
-};
-
 // "11:00 AM - 4:00 PM" -> [660, 960] minutes, or null if not readable
 export function parseSlot(slot) {
   const match = /^(\d{1,2}):(\d{2}) (AM|PM) - (\d{1,2}):(\d{2}) (AM|PM)$/.exec(slot);
@@ -14,8 +8,8 @@ export function parseSlot(slot) {
 }
 
 export function calculateTotal(hallPrice, guests, services) {
-  return services.reduce((sum, key) => {
-    const { price, perGuest } = SERVICES[key];
-    return sum + price * (perGuest ? guests : 1);
-  }, Number(hallPrice));
+  return services.reduce(
+    (sum, service) => sum + Number(service.price) * (service.per_guest ? guests : 1),
+    Number(hallPrice)
+  );
 }
