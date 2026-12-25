@@ -52,3 +52,5 @@
 .mb-actions .mb-primary, .mb-tabs button.active { background: #5b7ff0; border-color: #5b7ff0; }
 .cd .cd-halls { margin-top: 1rem; }
 @media (max-width: 900px) { .mb-overview { grid-template-columns: minmax(0, 1fr); } }
+.cd .cd-save { margin-top: .5rem; padding: .55rem; border: 1px solid #2f4575; border-radius: 8px; background: none; color: #fff; cursor: pointer; }
+.cd .cd-note { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin-top: 1rem; color: #fff; }
