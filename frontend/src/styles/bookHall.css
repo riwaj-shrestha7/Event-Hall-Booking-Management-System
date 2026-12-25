@@ -1,0 +1,17 @@
+.bh-filters { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1.25rem 0; }
+.bh-filters > * { flex: 1 1 180px; }
+.bh-filters > input { flex-grow: 3; }
+.bh-filters > *, .bh-fields input, .bh-fields select, .bh-actions button { padding: .75rem 1rem; border: 1px solid #2f4575; border-radius: 8px; background: #0f1d3d; color: #fff; color-scheme: dark; }
+.bh-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 1.25rem; }
+.bh-grid article { display: flex; flex-direction: column; gap: .25rem; }
+.bh-grid img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; }
+.bh-form { max-width: 860px; margin: 0 auto; display: grid; gap: .75rem; }
+.bh-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .75rem; }
+.bh-fields label { display: grid; gap: .35rem; }
+.bh-service { display: flex; gap: .75rem; align-items: center; padding: .7rem 1rem; border: 1px solid #2f4575; border-radius: 8px; }
+.bh-service strong { margin-left: auto; }
+.bh-bill { border: 1px solid #2f4575; border-radius: 8px; padding: .75rem 1rem; }
+.bh-bill div { display: flex; justify-content: space-between; gap: 1rem; }
+.bh-actions { display: flex; flex-wrap: wrap; gap: 1rem; }
+.bh-actions button { flex: 1 1 220px; cursor: pointer; }
+.bh-actions .bh-primary { background: #ff9416; color: #08132b; font-weight: 700; }
