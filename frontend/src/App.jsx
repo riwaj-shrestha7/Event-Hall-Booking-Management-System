@@ -5,6 +5,7 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import TermsAndConditions from "./pages/TermsAndConditions";
 import Dashboard from "./pages/Dashboard";
+import DashboardRoute from "./routes/DashboardRoute";
 import HallManagement from "./pages/HallManagement";
 import CustomerBooking from "./pages/CustomerBooking";
 import TechnicianTasks from "./pages/TechnicianTasks";
@@ -15,6 +16,7 @@ import AvatarRoute from "./routes/AvatarRoute";
 import TopBar from "./components/layout/TopBar";
 import Profile from "./pages/Profile";
 import Bookings from "./pages/Bookings";
+import MyBookings from "./pages/MyBookings";
 import HallImages from "./pages/HallImages";
 import "./App.css";
 
@@ -34,9 +36,6 @@ function App() {
         <Route element={<TopBar />}>
           <Route path="/profile" element={<Profile />} />
           <Route element={<AvatarRoute />}>
-            <Route element={<RoleRoute roles={["customer"]} />}>
-              <Route path="/my-bookings" element={<Bookings />} />
-            </Route>
             <Route element={<RoleRoute roles={["admin"]} />}>
               <Route path="/admin/bookings" element={<Bookings />} />
               <Route path="/admin/hall-images" element={<HallImages />} />
@@ -46,7 +45,7 @@ function App() {
 
         <Route element={<AvatarRoute />}>
           <Route element={<RoleRoute roles={["admin", "customer"]} />}>
-            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/dashboard" element={<DashboardRoute />} />
             <Route path="/book-hall" element={<Dashboard initialView="booking" />} />
           </Route>
           <Route element={<RoleRoute roles={["admin"]} />}>
@@ -54,6 +53,7 @@ function App() {
           </Route>
           <Route element={<RoleRoute roles={["customer"]} />}>
             <Route path="/halls" element={<CustomerBooking view="halls" />} />
+            <Route path="/my-bookings" element={<MyBookings />} />
           </Route>
           <Route element={<RoleRoute roles={["technician"]} />}>
             <Route path="/technician-tasks" element={<TechnicianTasks />} />
