@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import SaveButton from "../components/halls/SaveButton";
 import { Link } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import { getHalls } from "../api/halls";
@@ -69,6 +70,7 @@ export default function CustomerDashboard() {
                     <p className="cd-muted">{hall.location}</p>
                     <p className="cd-muted">Up to {hall.capacity} guests</p>
                     <Link className="cd-button" to={`/book-hall?hall=${hall.id}`}>Book Now</Link>
+                    <SaveButton hallId={hall.id} />
                   </article>
                 ))}
               </div>

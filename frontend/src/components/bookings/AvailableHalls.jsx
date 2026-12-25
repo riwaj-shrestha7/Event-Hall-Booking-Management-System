@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import SaveButton from "../halls/SaveButton";
 import { hallPhoto } from "../../utils/urls";
 
 export default function AvailableHalls({ halls }) {
@@ -15,6 +16,7 @@ export default function AvailableHalls({ halls }) {
             <p className="cd-muted">{hall.location}, up to {hall.capacity} guests</p>
             <p>NPR {Number(hall.price_per_day).toLocaleString("en-IN")} per day</p>
             <Link className="cd-button" to={`/book-hall?hall=${hall.id}`}>Book Now</Link>
+            <SaveButton hallId={hall.id} />
           </article>
         ))}
       </div>
