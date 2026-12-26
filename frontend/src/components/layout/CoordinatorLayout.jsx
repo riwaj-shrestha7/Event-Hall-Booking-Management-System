@@ -16,6 +16,7 @@ export default function CoordinatorLayout() {
           <NavLink to="/coordinator-dashboard">Dashboard</NavLink>
           <NavLink to="/coordinator/events">My Events</NavLink>
           <NavLink to="/coordinator/schedule">Schedule</NavLink>
+          <NavLink to="/coordinator/venues">Venue proposals</NavLink>
           <NavLink to="/coordinator/notifications">Notifications</NavLink>
         </nav>
         <details className="cd-user">

@@ -19,6 +19,8 @@ import AvatarRoute from "./routes/AvatarRoute";
 import TopBar from "./components/layout/TopBar";
 import Profile from "./pages/Profile";
 import AdminBookings from "./pages/AdminBookings";
+import AdminVenues from "./pages/AdminVenues";
+import CoordinatorVenue from "./pages/coordinator/Venue";
 import AdminPayments from "./pages/AdminPayments";
 import AdminNotifications from "./pages/AdminNotifications";
 import MyBookings from "./pages/MyBookings";
@@ -56,6 +58,7 @@ function App() {
           <Route element={<RoleRoute roles={["admin"]} />}>
             <Route path="/hall-management" element={<HallManagement />} />
             <Route path="/admin/bookings" element={<AdminBookings />} />
+            <Route path="/admin/venues" element={<AdminVenues />} />
             <Route path="/admin/payments" element={<AdminPayments />} />
             <Route path="/admin/notifications" element={<AdminNotifications />} />
           </Route>
@@ -71,6 +74,7 @@ function App() {
               <Route path="/coordinator-dashboard" element={<CoordinatorDashboard />} />
               <Route path="/coordinator/events" element={<CoordinatorEvents />} />
               <Route path="/coordinator/schedule" element={<CoordinatorSchedule />} />
+              <Route path="/coordinator/venues" element={<CoordinatorVenue />} />
               <Route path="/coordinator/notifications" element={<CoordinatorNotifications />} />
               <Route path="/technician-tasks" element={<Navigate to="/coordinator/events" replace />} />
             </Route>

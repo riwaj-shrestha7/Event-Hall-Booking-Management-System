@@ -13,6 +13,7 @@ export default function AdminHeader() {
           <NavLink to="/dashboard">Dashboard</NavLink>
           <NavLink to="/admin/bookings">Bookings</NavLink>
           <NavLink to="/hall-management">Hall &amp; Services</NavLink>
+          <NavLink to="/admin/venues">Proposals</NavLink>
           <NavLink to="/admin/payments">Payment</NavLink>
           <NavLink to="/admin/notifications">Notifications</NavLink>
         </nav>
