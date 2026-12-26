@@ -1,0 +1,5 @@
+.vn-card { margin-top: 1rem; display: grid; gap: .5rem; justify-items: start; }
+.vn-card .cd-title { justify-self: stretch; }
+.vn-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: .75rem; justify-self: stretch; }
+.vn-photos img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; }
+.vn-button { display: inline-block; padding: .55rem 1.1rem; margin-right: .5rem; border: 1px solid #5b7ff0; border-radius: 8px; background: none; color: #fff; cursor: pointer; }
