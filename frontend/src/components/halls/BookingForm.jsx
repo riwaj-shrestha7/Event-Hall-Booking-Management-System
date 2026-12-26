@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import HallVenue from "../venues/HallVenue";
 import { createBooking } from "../../api/bookings";
 import { getServices } from "../../api/services";
 
@@ -58,6 +59,7 @@ export default function BookingForm({ hall }) {
     <form className="cd-card bh-form" onSubmit={handleSubmit}>
       <h1>Book {hall.name}</h1>
       <p className="cd-muted">{hall.location}, up to {hall.capacity} guests, {money(hall.price_per_day)} per day</p>
+      <HallVenue hallId={hall.id} />
       <div className="bh-fields">
         <label>Event type
           <select name="event_type">

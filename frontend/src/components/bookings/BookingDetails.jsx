@@ -17,6 +17,7 @@ export default function BookingDetails({ booking, hall, onSave, onCancel }) {
     rejected
       ? ["Rejected by admin", "Edit the booking to send it again", false]
       : [approved ? "Approved by admin" : "Waiting for approval", approved ? "Your date is confirmed" : "Admin will review it", approved],
+    [booking.setup_done ? "Setup ready" : "Venue setup", booking.setup_done ? "The coordinator has prepared the hall" : "Coordinator prepares the hall", booking.setup_done],
     ["Event day", formatDate(`${booking.event_date}T00:00:00`), approved && booking.event_date <= today],
     ["Event completed", "After the event day", approved && past],
   ];
