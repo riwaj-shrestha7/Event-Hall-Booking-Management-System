@@ -1,0 +1,10 @@
+.co-gap { margin-top: 1rem; }
+.co-row { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: .75rem; align-items: center; }
+.co-chip { padding: .2rem .8rem; border-radius: 999px; background: #1b2f63; color: #8fb0ff; text-transform: capitalize; }
+.co-row button, .co-row a { padding: .55rem 1.1rem; border: 1px solid #5b7ff0; border-radius: 8px; background: none; color: #fff; cursor: pointer; }
+.cd .co-row a { color: #fff; }
+.co-row .co-primary { background: #3b6fe0; }
+.co-chart { display: flex; align-items: flex-end; justify-content: space-around; gap: .5rem; margin-top: 1rem; }
+.co-chart div { display: grid; justify-items: center; gap: .35rem; flex: 1; }
+.co-chart i { width: min(60px, 80%); border-radius: 6px 6px 0 0; background: #5b95ff; }
+.co-chart i.now { background: #ffc107; }
