@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import AdminHeader from "../components/layout/AdminHeader";
+import CoordinatorRequests from "../components/coordinator/CoordinatorRequests";
 import { getBookings } from "../api/bookings";
 import "../styles/customerDashboard.css";
 
@@ -21,6 +22,7 @@ export default function AdminNotifications() {
         <main>
           <h1>Notifications</h1>
           {error && <p role="alert">{error}</p>}
+          <CoordinatorRequests />
           <p className="cd-muted">Booking requests waiting for review.</p>
           {list?.length === 0 && <p className="cd-muted">No new booking requests.</p>}
           {list?.map((booking) => (
