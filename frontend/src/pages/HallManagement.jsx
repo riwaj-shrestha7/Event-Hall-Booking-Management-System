@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import AdminHeader from "../components/layout/AdminHeader";
+import HallRequests from "../components/venues/HallRequests";
 import HallForm from "../components/halls/HallForm";
 import ServiceForm from "../components/halls/ServiceForm";
 import * as hallApi from "../api/halls";
@@ -47,15 +48,15 @@ export default function HallManagement() {
           <section className="cd-card">
             <div className="cd-title">
               <h1>Halls and services</h1>
-              <button type="button" className="ab-add" onClick={() => setHall({})}>Add hall</button>
             </div>
             {error && <p role="alert">{error}</p>}
+            <HallRequests onChange={load} />
             {hall && (
               <HallForm
-                key={hall.id || "new"}
+                key={hall.id}
                 hall={hall}
                 onClose={() => setHall(null)}
-                onSave={(values) => run(() => hall.id ? hallApi.updateHall(hall.id, values) : hallApi.createHall(values))}
+                onSave={(values) => run(() => hallApi.updateHall(hall.id, values))}
                 onDelete={() => window.confirm("Delete this hall and its bookings?") && run(() => hallApi.deleteHall(hall.id))}
               />
             )}
