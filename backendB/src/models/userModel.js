@@ -13,6 +13,10 @@ export async function createUsersTable() {
     )
   `);
 
+  await pool.query(
+    "ALTER TABLE users ADD COLUMN IF NOT EXISTS is_approved BOOLEAN NOT NULL DEFAULT TRUE"
+  );
+
   // Remove the old role restriction
   await pool.query(`
     ALTER TABLE users
@@ -74,15 +78,38 @@ export async function findById(id) {
   return result.rows[0];
 }
 
-// Register a new customer
-export async function createUser(name, email, passwordHash) {
+// Register a customer, or a coordinator who must be approved by the admin
+export async function createUser(name, email, passwordHash, role) {
   const result = await pool.query(
-    `INSERT INTO users (name, email, password_hash)
-     VALUES ($1, $2, $3)
+    `INSERT INTO users (name, email, password_hash, role, is_approved)
+     VALUES ($1, $2, $3, $4, $5)
      RETURNING ${PUBLIC_COLUMNS}`,
-    [name, email, passwordHash]
+    [name, email, passwordHash, role, role === "customer"]
   );
 
+  return result.rows[0];
+}
+
+export async function findPendingCoordinators() {
+  const result = await pool.query(
+    "SELECT id, name, email FROM users WHERE role = 'technician' AND NOT is_approved ORDER BY id"
+  );
+  return result.rows;
+}
+
+export async function approveCoordinator(id) {
+  const result = await pool.query(
+    "UPDATE users SET is_approved = TRUE WHERE id = $1 AND role = 'technician' AND NOT is_approved RETURNING id",
+    [id]
+  );
+  return result.rows[0];
+}
+
+export async function rejectCoordinator(id) {
+  const result = await pool.query(
+    "DELETE FROM users WHERE id = $1 AND role = 'technician' AND NOT is_approved RETURNING id",
+    [id]
+  );
   return result.rows[0];
 }
 

@@ -27,8 +27,9 @@ export async function register(req, res) {
 
   const passwordHash = await bcrypt.hash(req.body.password, 10);
 
-  // Public registration always creates a customer account.
-  const user = await createUser(name, email, passwordHash);
+  // Admin accounts can never be created here
+  const role = req.body.role === "technician" ? "technician" : "customer";
+  const user = await createUser(name, email, passwordHash, role);
 
   res.status(201).json({
     message: "Registered successfully",
@@ -52,6 +53,10 @@ export async function login(req, res) {
 
   if (!user || !passwordMatches) {
     throw new AppError("Invalid email or password", 401);
+  }
+
+  if (!user.is_approved) {
+    throw new AppError("Your coordinator account is waiting for admin approval", 403);
   }
 
   const token = signToken(user.id);
