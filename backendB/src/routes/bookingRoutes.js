@@ -9,7 +9,7 @@ router.patch("/:id/setup", authorize("technician"), booking.completeSetup);
 router.get("/:id", authorize("admin", "customer"), booking.getBookingById);
 router.post("/", authorize("customer"), booking.createBooking);
 router.put("/:id", authorize("customer"), booking.updateBooking);
-router.patch("/:id/status", authorize("admin"), booking.updateBookingStatus);
+router.patch("/:id/status", authorize("admin", "technician"), booking.updateBookingStatus);
 router.delete("/:id", authorize("admin", "customer"), booking.deleteBooking);
 
 export default router;

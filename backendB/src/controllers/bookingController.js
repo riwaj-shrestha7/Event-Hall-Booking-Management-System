@@ -88,7 +88,12 @@ export async function updateBookingStatus(req, res) {
   if (!["pending", "approved", "rejected"].includes(status)) {
     throw new AppError("Invalid status", 400);
   }
-  const booking = await ownBooking(req);
+  const booking = await Booking.findById(parseId(req.params.id));
+  if (!booking) throw new AppError("Booking not found", 404);
+  // A coordinator may only confirm or reject a request that is still pending
+  if (req.user.role === "technician" && (booking.status !== "pending" || status === "pending")) {
+    throw new AppError("Only pending requests can be confirmed or rejected", 403);
+  }
   res.json(await Booking.setStatus(booking.id, status));
 }
 
