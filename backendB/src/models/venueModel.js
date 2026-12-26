@@ -19,11 +19,18 @@ export async function createVenuesTable() {
         CHECK (status IN ('pending', 'approved', 'rejected'))
     )
   `);
+  await pool.query(`
+    ALTER TABLE venue_proposals
+      ALTER COLUMN hall_id DROP NOT NULL,
+      ADD COLUMN IF NOT EXISTS name VARCHAR(150),
+      ADD COLUMN IF NOT EXISTS location VARCHAR(200),
+      ADD COLUMN IF NOT EXISTS price_per_day NUMERIC(10, 2)
+  `);
 }
 
-const SELECT = `SELECT v.*, h.name AS hall_name, u.name AS coordinator_name
+const SELECT = `SELECT v.*, COALESCE(h.name, v.name) AS hall_name, u.name AS coordinator_name
   FROM venue_proposals v
-  JOIN halls h ON h.id = v.hall_id
+  LEFT JOIN halls h ON h.id = v.hall_id
   JOIN users u ON u.id = v.coordinator_id`;
 
 // Admin sees all, a coordinator sees their own, a customer sees approved ones
@@ -66,4 +73,7 @@ export async function setStatus(id, status) {
 
 export async function remove(id) {
   await pool.query("DELETE FROM venue_proposals WHERE id = $1", [id]);
+}
+export async function linkHall(id, hallId) {
+  await pool.query("UPDATE venue_proposals SET hall_id = $1 WHERE id = $2", [hallId, id]);
 }

@@ -14,6 +14,7 @@ import { initDb } from "./src/config/initDb.js";
 import path from "node:path";
 import profileRoutes from "./src/routes/profileRoutes.js";
 import serviceRoutes from "./src/routes/serviceRoutes.js";
+import coordinatorRoutes from "./src/routes/coordinatorRoutes.js";
 import venueRoutes from "./src/routes/venueRoutes.js";
 import savedRoutes from "./src/routes/savedRoutes.js";
 import bookingRoutes from "./src/routes/bookingRoutes.js";
@@ -57,6 +58,7 @@ app.use("/api/profile", protect, profileRoutes);
 app.use("/api/bookings", protect, bookingRoutes);
 app.use("/api/saved", protect, savedRoutes);
 app.use("/api/venues", protect, venueRoutes);
+app.use("/api/coordinators", protect, coordinatorRoutes);
 app.use("/api/services", protect, serviceRoutes);
 
 app.use(notFound);
