@@ -1,0 +1,11 @@
+.nt-mark, .nt-filters button, .nt-actions button { padding: .55rem 1.2rem; border: 1px solid #2f4575; border-radius: 999px; background: none; color: #fff; text-transform: capitalize; cursor: pointer; }
+.nt-mark { border-color: #ff9416; color: #ff9416; text-transform: none; }
+.nt-filters, .nt-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+.nt-filters .active { background: #2457d6; }
+.nt-note { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-top: .75rem; }
+.nt-note > i { width: 10px; height: 10px; border-radius: 50%; background: #2ecc8f; }
+.nt-note > i.pending { background: #ffb52b; }
+.nt-note > i.reminder { background: #4d8dff; }
+.nt-text { flex: 1 1 240px; display: grid; gap: .25rem; padding: 0; border: 0; background: none; color: #fff; text-align: left; font: inherit; cursor: pointer; }
+.nt-actions .confirm { background: #1fc99a; border-color: #1fc99a; color: #08132b; font-weight: 700; }
+.nt-actions .reject { border-color: #ff6b81; color: #ff6b81; }
