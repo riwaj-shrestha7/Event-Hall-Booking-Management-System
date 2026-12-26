@@ -41,7 +41,10 @@ export default function Dashboard() {
 
   return (
     <>
-      <h1>Dashboard</h1>
+      <div className="cd-title">
+        <h1>Dashboard</h1>
+        <Link className="cd-button cd-solid" to="/coordinator/venues">Add hall photos and venue details</Link>
+      </div>
       <p className="cd-muted">
         {now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
       </p>
