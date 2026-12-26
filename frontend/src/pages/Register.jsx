@@ -20,6 +20,7 @@ function Register() {
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState("info");
   const [submitting, setSubmitting] = useState(false);
+  const [role, setRole] = useState("customer");
 
   const handleChange = (e) => {
     setFormData({
@@ -51,6 +52,7 @@ function Register() {
         email: formData.email,
         phone: formData.phone,
         password: formData.password,
+        role,
       });
 
       setMessageType("success");
@@ -158,6 +160,14 @@ function Register() {
               />
             </div>
           </div>
+
+          <label className="role-select">
+            Register as
+            <select value={role} onChange={(e) => setRole(e.target.value)}>
+              <option value="customer">Customer</option>
+              <option value="technician">Coordinator (needs admin approval)</option>
+            </select>
+          </label>
 
           {/* Terms and Conditions */}
           <div className="terms-checkbox">
