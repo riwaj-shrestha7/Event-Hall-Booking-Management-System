@@ -18,7 +18,8 @@ export async function createBookingsTable() {
     ALTER TABLE bookings
       ADD COLUMN IF NOT EXISTS event_type VARCHAR(40),
       ADD COLUMN IF NOT EXISTS services TEXT[] NOT NULL DEFAULT '{}',
-      ADD COLUMN IF NOT EXISTS total NUMERIC(12, 2)
+      ADD COLUMN IF NOT EXISTS total NUMERIC(12, 2),
+      ADD COLUMN IF NOT EXISTS setup_done BOOLEAN NOT NULL DEFAULT FALSE
   `);
   await pool.query(`
     CREATE UNIQUE INDEX IF NOT EXISTS bookings_slot_unique
@@ -28,7 +29,7 @@ export async function createBookingsTable() {
 
 const SELECT = `
   SELECT b.id, b.user_id, b.hall_id, to_char(b.event_date, 'YYYY-MM-DD') AS event_date,
-         b.time_slot, b.guests, b.status, b.created_at, b.event_type, b.services, b.total, h.name AS hall_name, u.name AS customer_name
+         b.time_slot, b.guests, b.status, b.created_at, b.event_type, b.services, b.total, b.setup_done, h.name AS hall_name, u.name AS customer_name
   FROM bookings b
   JOIN halls h ON h.id = b.hall_id
   JOIN users u ON u.id = b.user_id`;
@@ -56,7 +57,7 @@ export async function create(userId, data) {
 
 export async function update(id, { event_date, time_slot, guests, event_type, services, total }) {
   await pool.query(
-    `UPDATE bookings SET event_date = $1, time_slot = $2, guests = $3, status = 'pending',
+    `UPDATE bookings SET event_date = $1, time_slot = $2, guests = $3, status = 'pending', setup_done = FALSE,
        event_type = $4, services = $5, total = $6
      WHERE id = $7`,
     [event_date, time_slot, guests, event_type, services, total, id]
@@ -80,4 +81,8 @@ export async function setStatus(id, status) {
 
 export async function remove(id) {
   await pool.query("DELETE FROM bookings WHERE id = $1", [id]);
+}
+export async function markSetupDone(id) {
+  await pool.query("UPDATE bookings SET setup_done = TRUE WHERE id = $1", [id]);
+  return findById(id);
 }

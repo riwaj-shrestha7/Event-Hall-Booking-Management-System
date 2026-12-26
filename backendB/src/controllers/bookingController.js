@@ -62,7 +62,7 @@ async function ownBooking(req) {
 }
 
 export async function getBookings(req, res) {
-  res.json(await Booking.findAll(req.user.role === "admin" ? null : req.user.id));
+  res.json(await Booking.findAll(req.user.role === "customer" ? req.user.id : null));
 }
 
 export async function getBookingById(req, res) {
@@ -96,4 +96,13 @@ export async function deleteBooking(req, res) {
   const booking = await ownBooking(req);
   await Booking.remove(booking.id);
   res.json({ message: "Booking deleted" });
+}
+
+export async function completeSetup(req, res) {
+  const booking = await Booking.findById(parseId(req.params.id));
+  if (!booking) throw new AppError("Booking not found", 404);
+  if (booking.status !== "approved") {
+    throw new AppError("Only approved bookings can be set up", 400);
+  }
+  res.json(await Booking.markSetupDone(booking.id));
 }

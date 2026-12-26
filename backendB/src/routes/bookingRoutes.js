@@ -4,7 +4,8 @@ import { authorize } from "../middleware/authMiddleware.js";
 
 const router = Router();
 
-router.get("/", authorize("admin", "customer"), booking.getBookings);
+router.get("/", authorize("admin", "customer", "technician"), booking.getBookings);
+router.patch("/:id/setup", authorize("technician"), booking.completeSetup);
 router.get("/:id", authorize("admin", "customer"), booking.getBookingById);
 router.post("/", authorize("customer"), booking.createBooking);
 router.put("/:id", authorize("customer"), booking.updateBooking);
