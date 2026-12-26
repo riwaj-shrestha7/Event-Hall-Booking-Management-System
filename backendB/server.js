@@ -14,6 +14,7 @@ import { initDb } from "./src/config/initDb.js";
 import path from "node:path";
 import profileRoutes from "./src/routes/profileRoutes.js";
 import serviceRoutes from "./src/routes/serviceRoutes.js";
+import venueRoutes from "./src/routes/venueRoutes.js";
 import savedRoutes from "./src/routes/savedRoutes.js";
 import bookingRoutes from "./src/routes/bookingRoutes.js";
 import { protect } from "./src/middleware/authMiddleware.js";
@@ -27,7 +28,7 @@ app.use(express.json());
 app.use(cookieParser());
 app.use(logger);
 
-for (const folder of ["avatars", "halls"]) {
+for (const folder of ["avatars", "halls", "venues"]) {
   app.use(`/uploads/${folder}`, express.static(path.join(UPLOAD_ROOT, folder), { maxAge: "7d" }));
 }
 
@@ -55,6 +56,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/profile", protect, profileRoutes);
 app.use("/api/bookings", protect, bookingRoutes);
 app.use("/api/saved", protect, savedRoutes);
+app.use("/api/venues", protect, venueRoutes);
 app.use("/api/services", protect, serviceRoutes);
 
 app.use(notFound);

@@ -8,6 +8,8 @@ import { createSavedTable } from "../models/savedModel.js";
 
 import { createServicesTable } from "../models/serviceModel.js";
 
+import { createVenuesTable } from "../models/venueModel.js";
+
 export async function initDb() {
   await ensureDatabase();
   await testConnection();
@@ -15,5 +17,6 @@ export async function initDb() {
   await createHallsTable();
   await createBookingsTable();
   await createSavedTable();
+  await createVenuesTable();
   await createServicesTable();
 }

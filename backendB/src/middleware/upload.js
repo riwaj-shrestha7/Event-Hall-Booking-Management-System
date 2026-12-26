@@ -44,3 +44,10 @@ export const uploadHallImage = createUploader({
   maxSize: 5 * 1024 * 1024,
   field: "image",
 });
+
+export const uploadVenueImage = createUploader({
+  folder: "venues",
+  types: IMAGE_TYPES,
+  maxSize: 5 * 1024 * 1024,
+  field: "image",
+});
