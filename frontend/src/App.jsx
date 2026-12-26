@@ -7,7 +7,11 @@ import TermsAndConditions from "./pages/TermsAndConditions";
 import DashboardRoute from "./routes/DashboardRoute";
 import HallManagement from "./pages/HallManagement";
 import BookHall from "./pages/BookHall";
-import TechnicianTasks from "./pages/TechnicianTasks";
+import CoordinatorLayout from "./components/layout/CoordinatorLayout";
+import CoordinatorDashboard from "./pages/coordinator/Dashboard";
+import CoordinatorEvents from "./pages/coordinator/Events";
+import CoordinatorSchedule from "./pages/coordinator/Schedule";
+import CoordinatorNotifications from "./pages/coordinator/Notifications";
 import ProtectedRoute from "./routes/ProtectedRoute";
 import GuestRoute from "./routes/GuestRoute";
 import RoleRoute from "./routes/RoleRoute";
@@ -63,8 +67,13 @@ function App() {
             <Route path="/notifications" element={<Notifications />} />
           </Route>
           <Route element={<RoleRoute roles={["technician"]} />}>
-            <Route path="/technician-tasks" element={<TechnicianTasks />} />
-            <Route path="/coordinator-dashboard" element={<TechnicianTasks />} />
+            <Route element={<CoordinatorLayout />}>
+              <Route path="/coordinator-dashboard" element={<CoordinatorDashboard />} />
+              <Route path="/coordinator/events" element={<CoordinatorEvents />} />
+              <Route path="/coordinator/schedule" element={<CoordinatorSchedule />} />
+              <Route path="/coordinator/notifications" element={<CoordinatorNotifications />} />
+              <Route path="/technician-tasks" element={<Navigate to="/coordinator/events" replace />} />
+            </Route>
           </Route>
         </Route>
       </Route>
